@@ -42,7 +42,7 @@ function roll(){const s=sid();if(db.last===s)return;
  db.last=s;metaDirty=1;sched()}
 function rec(u,a,b){if(!u.ss||u.ss.s!==sid())u.ss=blank();const s=u.ss;s.gf+=a;s.ga+=b;let g;if(a>b){s.pts+=3;s.w++;g=150}else if(a===b){s.pts++;s.d++;g=60}else{s.l++;g=20}u.coins+=g;return g}
 /* ---- servidor ---- */
-const srv=http.createServer((q,r)=>{fs.readFile(path.join(__dirname,'index.html'),(e,d)=>{if(e){r.writeHead(404);r.end()}else{r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end(d)}})});
+const srv=http.createServer((q,r)=>{fs.readFile(path.join(__dirname,'index.html A2.html'),(e,d)=>{if(e){r.writeHead(404);r.end()}else{r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});r.end(d)}})});
 const wss=new WebSocketServer({server:srv});let wait=null;
 const tx=(w,o)=>{if(w&&w.readyState===1)w.send(JSON.stringify(o))};
 function prof(w){const u=w.u;tx(w,{t:'p',u:{name:u.name,coins:u.coins,owned:u.owned,titles:u.titles,q:u.q,notes:u.notes,xi:u.xi,bn:u.bn},cat:CAT,s:sid()});if(u.notes.length){u.notes=[];touch(u)}}
