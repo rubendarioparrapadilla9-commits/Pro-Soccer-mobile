@@ -120,6 +120,18 @@ body.lh #bts{right:auto;left:max(0px,env(safe-area-inset-left));transform-origin
 #op{width:min(560px,92vw);text-align:left}
 .or{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid #ffffff1a;font-size:13px;font-weight:700}
 .or input[type=range]{width:50%;accent-color:#00e5a0}
+
+.profile-card{width:min(520px,94vw);padding:18px;border:1px solid #ffffff30;border-radius:18px;background:#07182ddd;box-shadow:0 12px 30px #0006;text-align:left}
+.profile-label{margin:12px 0 6px;color:#8fb3ff;font-size:11px;font-weight:900;letter-spacing:1.5px}
+.profile-id{padding:10px;border-radius:10px;background:#0008;font-size:13px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.profile-input{width:100%;padding:12px;border:1px solid #ffffff55;border-radius:10px;background:#fff;color:#07101e;font:700 16px system-ui;user-select:text;-webkit-user-select:text}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.profile-stats>div{padding:12px 6px;border-radius:12px;background:#ffffff12;text-align:center}
+.profile-stats small{display:block;color:#8fb3ff;font-size:9px;font-weight:900}
+.profile-stats strong{display:block;margin-top:5px;color:#52ffc4;font-size:22px}
+.profile-titles{padding:10px;border-radius:10px;background:#ffffff10;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.profile-status{min-height:20px;margin-top:8px;color:#52ffc4;font-size:12px}
+#profile .bt{margin-top:8px;padding:10px 20px;font-size:13px}
 /* ===================== FIN style.css ===================== */
 </style></head><body>
 <canvas id="c"></canvas><div id="fx"></div>
@@ -129,7 +141,7 @@ body.lh #bts{right:auto;left:max(0px,env(safe-area-inset-left));transform-origin
 <div id="ctl"><div id="jz"></div><div id="joy"><div id="knob"></div></div>
 <div id="bts"><button class="b" id="bE">RECTO</button><button class="b" id="bC">CORRER</button><button class="b" id="bP">PASE</button><button class="b" id="bD">REGATE</button><button class="b" id="bS">TIRO</button></div></div>
 <div class="scr on" id="menu"><div class="lg"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fff" stroke="#111" stroke-width="2"/><polygon points="32,20 43,28 39,41 25,41 21,28" fill="#111"/><path d="M32 20V4M43 28l14-5M39 41l8 12M25 41l-8 12M21 28L7 23" stroke="#111" stroke-width="2.5" fill="none"/></svg><h1>PRO SOCCER<br><em>MOBILE</em></h1></div>
-<div class="mb"><button class="bt" id="play">JUGAR VS IA</button><button class="bt" id="onl">JUGAR ONLINE</button><button class="bt g" id="mpl">MIS JUGADORES</button><button class="bt g" id="shb">TIENDA</button><button class="bt g" id="lgb">LIGA MUNDIAL</button><button class="bt g" id="how">CÓMO JUGAR</button></div></div>
+<div class="mb"><button class="bt" id="play">JUGAR VS IA</button><button class="bt" id="onl">JUGAR ONLINE</button><button class="bt g" id="mpl">MIS JUGADORES</button><button class="bt g" id="prf">MI PERFIL</button><button class="bt g" id="shb">TIENDA</button><button class="bt g" id="lgb">LIGA MUNDIAL</button><button class="bt g" id="how">CÓMO JUGAR</button></div></div>
 <div id="mtb"><button class="ib" id="mto">⚙</button><button class="ib" id="mtm">🔊</button><button class="ib" id="fsm">⛶</button></div>
 <div class="scr" id="help"><h1>CONTROLES</h1><p>Joystick izquierdo (o WASD / flechas) para moverte. <b>Mantén</b> PASE (J) o TIRO (K) para cargar la potencia, apunta con el joystick y suelta: la línea de la cancha te muestra hacia dónde irá el balón. EFECTO (E) hace que el pase o tiro tenga curva (⟳ derecha, ⟲ izquierda). REGATE (L) esquiva más lento y te pueden quitar el balón. CORRER (Shift). Sin balón: CAMBIAR de jugador (J), ENTRADA (K), PRESIONAR (L). Cámara: C. Pausa: Esc. Fuera de banda, saque de esquina y saque de meta se cobran con PASE o TIRO.</p><button class="bt" id="hb">ENTENDIDO</button></div>
 <div class="scr" id="teams"><h3 id="tst">ELIGE TU EQUIPO</h3>
@@ -138,6 +150,26 @@ body.lh #bts{right:auto;left:max(0px,env(safe-area-inset-left));transform-origin
 <div class="row"><button class="bt g" id="tb">ATRÁS</button><button class="bt" id="tok">SELECCIONAR</button></div></div>
 <div class="scr" id="lu" style="justify-content:flex-start"><h3 id="lh2">ALINEACIÓN</h3><div class="lw"><div id="lup"></div><div id="lul"></div></div><div class="row"><button class="bt g" id="lauto">AUTO</button><button class="bt g" id="lback">VOLVER</button><button class="bt" id="lgo">COMENZAR</button></div></div>
 <div class="scr" id="shop" style="justify-content:flex-start"><h3>🪙 <span id="co">0</span> · TIENDA DE FICHAJES</h3><div class="row" id="shl" style="max-width:900px"></div><button class="bt g" id="sx">VOLVER</button></div>
+<div class="scr" id="profile" style="justify-content:flex-start">
+ <h1 style="font-size:32px">MI PERFIL</h1>
+ <div class="profile-card">
+  <div class="profile-label">ID DEL JUGADOR</div>
+  <div id="profileId" class="profile-id">Conectando...</div>
+  <button class="bt g" id="pcopy" type="button">COPIAR ID</button>
+  <div class="profile-label">NOMBRE</div>
+  <input id="profileName" maxlength="14" autocomplete="off" placeholder="Tu nombre" class="profile-input">
+  <button class="bt" id="psave" type="button">GUARDAR NOMBRE</button>
+  <div class="profile-stats">
+   <div><small>MONEDAS</small><strong id="profileCoins">0</strong></div>
+   <div><small>JUGADORES</small><strong id="profileOwned">0</strong></div>
+   <div><small>TÍTULOS</small><strong id="profileTitlesCount">0</strong></div>
+  </div>
+  <div class="profile-label">TÍTULOS CONSEGUIDOS</div>
+  <div id="profileTitles" class="profile-titles">Todavía no tienes títulos.</div>
+  <p id="profileStatus" class="profile-status"></p>
+ </div>
+ <button class="bt g" id="pback">VOLVER</button>
+</div>
 <div class="scr" id="league" style="justify-content:flex-start"><h3 id="lh">LIGA MUNDIAL</h3><div id="lt" style="width:100%;max-width:560px;font-size:12px"></div><p id="lc"></p><button class="bt g" id="lx">VOLVER</button></div>
 <div class="scr" id="qu"><h1>BUSCANDO RIVAL</h1><p id="qm"></p><button class="bt g" id="qx">CANCELAR</button></div>
 <div class="scr" id="load"><h1>CARGANDO</h1><div style="width:260px;height:10px;background:#fff2;border-radius:6px;overflow:hidden"><div id="lb" style="height:100%;width:0;background:#00e5a0"></div></div><p id="tip"></p></div>
@@ -480,13 +512,57 @@ function queue(){show('qu');$('qm').textContent='Conectando…';my={team:sel[0]}
 function shop(){show('shop');$('shl').innerHTML='<p>Conectando…</p>';wait(f=>f?$('shl').innerHTML='<p>Sin conexión: abre el juego desde tu servidor online.</p>':rShop())}
 function rShop(){if(!prof)return;$('co').textContent=prof.coins;
  $('shl').innerHTML=CAT.map(c=>{const o=prof.owned.includes(c.id);return '<div class="pc'+(c.ovr>=95?' gold':'')+'"><b>'+c.ovr+'</b> '+c.pos+' #'+c.num+'<br><strong>'+c.n+'</strong><br>'+Object.keys(c.st).map(k=>k+' '+c.st[k]).join(' · ')+'<button data-i="'+c.id+'"'+(o?' disabled':'')+'>'+(o?'✔ TUYO':'🪙 '+c.price)+'</button></div>'}).join('')}
+
+function rProfile(){
+ if(!prof)return;
+ $('profileId').textContent=prof.id||uid;
+ $('profileName').value=prof.name||'Jugador';
+ $('profileCoins').textContent=Number(prof.coins||0).toLocaleString('es-CO');
+ $('profileOwned').textContent=Array.isArray(prof.owned)?prof.owned.length:0;
+ const titles=Array.isArray(prof.titles)?prof.titles:[];
+ $('profileTitlesCount').textContent=titles.length;
+ $('profileTitles').innerHTML=titles.length
+  ?titles.map(t=>'🏆 '+String(t.n||'Título')).join('<br>')
+  :'Todavía no tienes títulos.';
+}
+function openProfile(){
+ show('profile');
+ $('profileStatus').textContent='Conectando con el servidor...';
+ conn();
+ wait(f=>{
+  if(f||!prof)$('profileStatus').textContent='No se pudo conectar. Intenta de nuevo.';
+  else{
+   rProfile();
+   $('profileStatus').textContent='';
+  }
+ });
+}
+$('pcopy').onclick=()=>{
+ const id=prof&&prof.id?prof.id:uid;
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(id).then(
+   ()=>$('profileStatus').textContent='ID copiado.',
+   ()=>$('profileStatus').textContent='No se pudo copiar. Mantén pulsado el ID para copiarlo.'
+  );
+ }else{
+  $('profileStatus').textContent='Mantén pulsado el ID para copiarlo.';
+ }
+};
+$('psave').onclick=()=>{
+ const name=String($('profileName').value||'').trim().replace(/[\u0000-\u001f\u007f]/g,'').slice(0,14);
+ if(!name){$('profileStatus').textContent='Escribe un nombre válido.';return;}
+ localStorage.nm=name;
+ tx({t:'profile_name',name});
+ $('profileStatus').textContent='Guardando nombre...';
+};
+$('pback').onclick=()=>show('menu');
 $('shl').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)tx({t:'buy',pid:+b.dataset.i})};
 function lg(){show('league');$('lt').innerHTML='Conectando…';wait(f=>f?$('lt').innerHTML='Sin conexión con el servidor':tx({t:'tb'}))}
 function rLg(d){$('lh').textContent='LIGA MUNDIAL · semana '+d.s+' · termina en '+Math.max(0,Math.ceil((d.end-Date.now())/36e5))+' h';
  $('lt').innerHTML='<div class="lr"><span>#</span><span>Jugador</span><span>PJ</span><span>G-E-P</span><span>PTS</span></div>'+(d.rows.map((r,i)=>'<div class="lr'+(i<20?' q':'')+(r.me?' me':'')+'"><span>'+(i+1)+'</span><span>'+r.n+(r.t?' 🏆'+r.t:'')+'</span><span>'+(r.w+r.d+r.l)+'</span><span>'+r.w+'-'+r.d+'-'+r.l+'</span><b>'+r.p+'</b></div>').join('')||'Aún no hay partidos esta semana');
  $('lc').textContent='🏆 Tus títulos: '+(prof?prof.titles.length:0)+' · ⭐ Los 20 primeros clasifican a la Champions League (🔒 próximamente)'+(d.me>0?' · Tu puesto: '+d.me:'')}
 function msg(d){
- if(d.t==='p'){prof=d.u;if(d.cat){CAT=d.cat;CM={};CAT.forEach(c=>CM[c.id]=c)}prof.notes.forEach(n=>alert(n));if($('shop').classList.contains('on'))rShop()}
+ if(d.t==='p'){prof=d.u;if(d.cat){CAT=d.cat;CM={};CAT.forEach(c=>CM[c.id]=c)}(prof.notes||[]).forEach(n=>alert(n));if($('shop').classList.contains('on'))rShop();if($('profile').classList.contains('on'))rProfile()}
  else if(d.t==='tb')rLg(d);
  else if(d.t==='err')alert(d.m);
  else if(d.t==='r'){if(d.g)$('es').textContent+=' · +'+d.g+' 🪙'}
@@ -568,7 +644,7 @@ function fs(){const d=document,e=d.documentElement;if(d.fullscreenElement||d.web
 ['fullscreenchange','webkitfullscreenchange'].forEach(v=>document.addEventListener(v,()=>{const f=document.fullscreenElement||document.webkitFullscreenElement;['fsm','fsh'].forEach(i=>$(i).textContent=f?'✕':'⛶')}));
 ['mtm','mth'].forEach(i=>$(i).onclick=()=>{ainit();setMut(mut?0:1)});setMut(mut);
 $('cmh').onclick=cycCam;
-$('play').onclick=()=>openTeams('ai');$('onl').onclick=()=>{conn();openTeams('on')};$('shb').onclick=shop;$('lgb').onclick=lg;$('how').onclick=()=>show('help');$('hb').onclick=()=>show('menu');
+$('play').onclick=()=>openTeams('ai');$('onl').onclick=()=>{conn();openTeams('on')};$('prf').onclick=openProfile;$('shb').onclick=shop;$('lgb').onclick=lg;$('how').onclick=()=>show('help');$('hb').onclick=()=>show('menu');
 $('sx').onclick=$('lx').onclick=()=>show('menu');$('qx').onclick=()=>{clearInterval(qiv);tx({t:'cq'});show('menu')};
 $('pz').onclick=()=>pz(true);$('rs').onclick=()=>pz(false);$('rt').onclick=load;$('qt').onclick=menu;$('rv').onclick=()=>{if(onl){onl=0;if(my)sel[0]=my.team}mode==='on'?queue():load()};$('mn').onclick=menu;
 ['pointerdown','keydown'].forEach(v=>addEventListener(v,()=>{ainit();setMusic(curMode)}));
