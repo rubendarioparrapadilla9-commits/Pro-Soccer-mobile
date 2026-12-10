@@ -1,183 +1,109 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PSO Admin</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101522;color:#fff;font-family:Arial,sans-serif;padding:20px}
-main{max-width:650px;margin:35px auto}
-.card{background:#1b2435;border:1px solid #344158;border-radius:14px;padding:20px;margin-bottom:18px}
-h1{margin-top:0;color:#75aaff}
-h2{font-size:19px}
-input,button{width:100%;padding:13px;border-radius:8px;margin:7px 0;border:1px solid #46546d;font-size:15px}
-input{background:#101522;color:white}
-button{background:#2878e5;color:white;border:0;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-.muted{color:#aebbd0;font-size:13px}
-.result{background:#101522;padding:14px;border-radius:9px;margin-top:12px;line-height:1.8}
-.hidden{display:none}
-.item{border-bottom:1px solid #344158;padding:10px 0;font-size:14px}
-#message{padding:10px;border-radius:8px;margin-top:10px;white-space:pre-wrap}
+*{box-sizing:border-box}body{margin:0;background:#07101f;color:#fff;font-family:system-ui,Arial,sans-serif;padding:20px}
+main{max-width:760px;margin:0 auto}.card{background:#10213a;border:1px solid #ffffff20;border-radius:16px;padding:18px;margin:14px 0}
+h1{margin:0 0 8px;color:#52ffc4}h2{margin:0 0 12px;font-size:18px}
+p{color:#a9bddb;font-size:13px;line-height:1.5}
+label{display:block;margin:12px 0 5px;color:#a9bddb;font-size:12px;font-weight:700}
+input{width:100%;padding:12px;border:1px solid #ffffff30;border-radius:9px;background:#07101f;color:#fff;font-size:15px}
+button{border:0;border-radius:9px;padding:12px 16px;margin-top:12px;background:#00d99a;color:#04151c;font-weight:900;cursor:pointer}
+button.secondary{background:#294466;color:#fff}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+.hidden{display:none!important}.msg{min-height:20px;font-size:13px;color:#52ffc4;margin-top:8px}.err{color:#ff9292}
+.result{padding:12px;background:#07101f;border-radius:10px;margin-top:12px;line-height:1.8}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}td,th{text-align:left;padding:8px;border-bottom:1px solid #ffffff20;vertical-align:top}th{color:#8fb3ff}
+.small{font-size:11px;color:#a9bddb;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <main>
-  <h1>⚽ PSO ADMIN</h1>
-  <p class="muted">Panel privado de administración de Pro Soccer Online.</p>
-
-  <section class="card" id="login">
-    <h2>Iniciar sesión</h2>
-    <input id="username" placeholder="Usuario administrador" autocomplete="username">
-    <input id="password" type="password" placeholder="Contraseña" autocomplete="current-password">
-    <button id="loginBtn" onclick="login()">ENTRAR</button>
-  </section>
-
-  <section id="panel" class="hidden">
-    <div class="card">
-      <h2>Buscar jugador</h2>
-      <input id="playerId" placeholder="ID exacto del jugador">
-      <button onclick="searchPlayer()">BUSCAR JUGADOR</button>
-      <div id="playerResult" class="result hidden"></div>
-    </div>
-
-    <div class="card">
-      <h2>Entregar monedas</h2>
-      <p class="muted">Primero busca al jugador. Después indica la cantidad que deseas regalar.</p>
-      <input id="amount" type="number" min="1" max="1000000" placeholder="Cantidad de monedas">
-      <input id="reason" maxlength="100" placeholder="Motivo (ej. Premio de creador)">
-      <button id="rewardBtn" onclick="giveReward()" disabled>ENTREGAR RECOMPENSA</button>
-      <div id="message"></div>
-    </div>
-
-    <div class="card">
-      <h2>Historial de recompensas</h2>
-      <button onclick="loadHistory()">ACTUALIZAR HISTORIAL</button>
-      <div id="history" class="muted">Todavía no se ha cargado.</div>
-    </div>
-
-    <button onclick="logout()">CERRAR SESIÓN</button>
-  </section>
+ <h1>⚽ PSO ADMIN</h1>
+ <p>Panel privado para consultar jugadores y entregar monedas de Pro Soccer Online.</p>
+ <section id="login" class="card">
+  <h2>Iniciar sesión</h2>
+  <label for="username">Usuario administrador</label><input id="username" autocomplete="username">
+  <label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password">
+  <button id="loginBtn">ENTRAR</button><div id="loginMsg" class="msg"></div>
+ </section>
+ <section id="dashboard" class="hidden">
+  <div class="card">
+   <div class="row" style="align-items:center"><h2 style="flex:2">Buscar jugador</h2><button id="logoutBtn" class="secondary" style="flex:1">CERRAR SESIÓN</button></div>
+   <label for="playerId">ID del jugador</label><input id="playerId" maxlength="40" placeholder="Pega aquí el ID del perfil">
+   <button id="searchBtn">BUSCAR JUGADOR</button><div id="searchMsg" class="msg"></div>
+   <div id="playerResult" class="result hidden"></div>
+  </div>
+  <div id="rewardCard" class="card hidden">
+   <h2>Regalar monedas</h2>
+   <label for="amount">Cantidad de monedas (máximo 1.000.000)</label><input id="amount" type="number" min="1" max="1000000" step="1" placeholder="Ej. 5000">
+   <label for="reason">Motivo del regalo</label><input id="reason" maxlength="100" placeholder="Ej. Premio de torneo">
+   <button id="rewardBtn">ENTREGAR MONEDAS</button><div id="rewardMsg" class="msg"></div>
+  </div>
+  <div class="card">
+   <div class="row" style="align-items:center"><h2 style="flex:2">Últimas recompensas</h2><button id="historyBtn" class="secondary" style="flex:1">ACTUALIZAR</button></div>
+   <div id="historyMsg" class="msg"></div>
+   <div style="overflow-x:auto"><table><thead><tr><th>Jugador</th><th>Monedas</th><th>Motivo</th><th>Fecha</th></tr></thead><tbody id="historyRows"><tr><td colspan="4">Sin datos.</td></tr></tbody></table></div>
+  </div>
+ </section>
 </main>
-
 <script>
+'use strict';
+const $=id=>document.getElementById(id);
 let selectedPlayer=null;
-
 async function api(url,options={}){
-  const response=await fetch(url,{
-    ...options,
-    headers:{'Content-Type':'application/json',...(options.headers||{})},
-    credentials:'same-origin'
-  });
-  const data=await response.json().catch(()=>({error:'Respuesta no válida del servidor'}));
-  if(!response.ok)throw new Error(data.error||'Error del servidor');
-  return data;
+ const response=await fetch(url,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
+ let data={};try{data=await response.json()}catch(e){}
+ if(!response.ok)throw new Error(data.error||('Error HTTP '+response.status));
+ return data;
 }
-
-async function login(){
-  const btn=document.getElementById('loginBtn');
-  btn.disabled=true;
-  try{
-    await api('/api/admin/login',{
-      method:'POST',
-      body:JSON.stringify({
-        username:document.getElementById('username').value,
-        password:document.getElementById('password').value
-      })
-    });
-    document.getElementById('login').classList.add('hidden');
-    document.getElementById('panel').classList.remove('hidden');
-    document.getElementById('password').value='';
-    loadHistory();
-  }catch(e){alert(e.message)}
-  finally{btn.disabled=false}
-}
-
-async function searchPlayer(){
-  const id=document.getElementById('playerId').value.trim();
-  if(!id)return alert('Escribe el ID del jugador');
-  try{
-    const p=await api('/api/admin/player?id='+encodeURIComponent(id));
-    selectedPlayer=p;
-    document.getElementById('playerResult').classList.remove('hidden');
-    document.getElementById('playerResult').innerHTML=
-      '<b>Nombre:</b> '+escapeHTML(p.name)+
-      '<br><b>ID:</b> '+escapeHTML(p.id)+
-      '<br><b>Monedas:</b> '+Number(p.coins).toLocaleString('es-CO');
-    document.getElementById('rewardBtn').disabled=false;
-    document.getElementById('message').textContent='';
-  }catch(e){
-    selectedPlayer=null;
-    document.getElementById('rewardBtn').disabled=true;
-    document.getElementById('playerResult').classList.add('hidden');
-    alert(e.message);
-  }
-}
-
-async function giveReward(){
-  if(!selectedPlayer)return;
-  const amount=Number(document.getElementById('amount').value);
-  const reason=document.getElementById('reason').value.trim();
-  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000)
-    return alert('La cantidad debe estar entre 1 y 1.000.000');
-  if(!confirm('¿Entregar '+amount.toLocaleString('es-CO')+' monedas a '+selectedPlayer.name+'?'))return;
-
-  const btn=document.getElementById('rewardBtn');
-  btn.disabled=true;
-  try{
-    const result=await api('/api/admin/reward',{
-      method:'POST',
-      body:JSON.stringify({
-        id:selectedPlayer.id,
-        amount,
-        reason,
-        requestId:crypto.randomUUID()
-      })
-    });
-    document.getElementById('message').textContent=
-      result.message+'\nNuevo saldo: '+Number(result.coins).toLocaleString('es-CO');
-    document.getElementById('amount').value='';
-    await searchPlayer();
-    await loadHistory();
-  }catch(e){
-    document.getElementById('message').textContent='No se pudo confirmar la entrega: '+e.message+
-      '. Busca de nuevo al jugador y revisa su saldo antes de repetirla.';
-  }finally{
-    btn.disabled=!selectedPlayer;
-  }
-}
-
+function message(id,text,isError=false){$(id).textContent=text;$(id).classList.toggle('err',isError)}
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showDashboard(){$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');loadHistory()}
+$('loginBtn').onclick=async()=>{
+ $('loginBtn').disabled=true;message('loginMsg','Verificando...');
+ try{await api('/api/admin/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value})});$('password').value='';showDashboard()}
+ catch(e){message('loginMsg',e.message,true)}finally{$('loginBtn').disabled=false}
+};
+$('searchBtn').onclick=async()=>{
+ const id=$('playerId').value.trim();selectedPlayer=null;$('playerResult').classList.add('hidden');$('rewardCard').classList.add('hidden');
+ if(!id){message('searchMsg','Escribe el ID del jugador.',true);return}
+ message('searchMsg','Buscando...');
+ try{
+  const p=await api('/api/admin/player?id='+encodeURIComponent(id));selectedPlayer=p;
+  $('playerResult').innerHTML='<b>Jugador:</b> '+escapeHtml(p.name)+'<br><b>ID:</b> <span class="small">'+escapeHtml(p.id)+'</span><br><b>Monedas actuales:</b> '+Number(p.coins||0).toLocaleString('es-CO')+'<br><b>Jugadores:</b> '+Number(p.ownedCount||0)+'<br><b>Títulos:</b> '+Number(p.titlesCount||0);
+  $('playerResult').classList.remove('hidden');$('rewardCard').classList.remove('hidden');message('searchMsg','Jugador encontrado.');
+ }catch(e){message('searchMsg',e.message,true)}
+};
+$('rewardBtn').onclick=async()=>{
+ if(!selectedPlayer)return;
+ const amount=Number($('amount').value),reason=$('reason').value.trim()||'Recompensa administrativa';
+ if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){message('rewardMsg','La cantidad debe ser un número entero entre 1 y 1.000.000.',true);return}
+ if(!confirm('¿Entregar '+amount.toLocaleString('es-CO')+' monedas a '+selectedPlayer.name+'?'))return;
+ $('rewardBtn').disabled=true;message('rewardMsg','Procesando recompensa...');
+ try{
+  const requestId=crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+  const result=await api('/api/admin/reward',{method:'POST',body:JSON.stringify({id:selectedPlayer.id,amount,reason,requestId})});
+  message('rewardMsg','¡Listo! Saldo actualizado: '+Number(result.coins).toLocaleString('es-CO')+' monedas.');
+  selectedPlayer.coins=result.coins;$('amount').value='';await loadHistory();$('searchBtn').click();
+ }catch(e){message('rewardMsg',e.message,true)}finally{$('rewardBtn').disabled=false}
+};
 async function loadHistory(){
-  try{
-    const data=await api('/api/admin/history');
-    const box=document.getElementById('history');
-    box.innerHTML='';
-    if(!data.rows.length){box.textContent='Todavía no hay recompensas.';return}
-    for(const r of data.rows){
-      const div=document.createElement('div');
-      div.className='item';
-      div.textContent=
-        r.player_name+' · '+Number(r.amount).toLocaleString('es-CO')+
-        ' monedas · '+r.reason+' · '+new Date(r.created_at).toLocaleString();
-      box.appendChild(div);
-    }
-  }catch(e){document.getElementById('history').textContent=e.message}
+ message('historyMsg','Cargando historial...');
+ try{
+  const data=await api('/api/admin/history');
+  $('historyRows').innerHTML=data.rows.length?data.rows.map(r=>'<tr><td>'+escapeHtml(r.player_name)+'<br><span class="small">'+escapeHtml(r.player_id)+'</span></td><td>'+Number(r.amount).toLocaleString('es-CO')+'</td><td>'+escapeHtml(r.reason)+'</td><td>'+new Date(r.created_at).toLocaleString('es-CO')+'</td></tr>').join(''):'<tr><td colspan="4">Todavía no hay recompensas.</td></tr>';
+  message('historyMsg','');
+ }catch(e){message('historyMsg',e.message,true)}
 }
-
-async function logout(){
-  try{await api('/api/admin/logout',{method:'POST',body:'{}'})}catch(e){}
-  selectedPlayer=null;
-  document.getElementById('panel').classList.add('hidden');
-  document.getElementById('login').classList.remove('hidden');
-}
-
-function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g,c=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  })[c]);
-}
+$('historyBtn').onclick=loadHistory;
+$('logoutBtn').onclick=async()=>{
+ try{await api('/api/admin/logout',{method:'POST',body:'{}'})}catch(e){}
+ selectedPlayer=null;$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');message('loginMsg','Sesión cerrada.');
+};
 </script>
 </body>
 </html>
