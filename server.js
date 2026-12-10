@@ -1152,4 +1152,22 @@ function hd(w,d){
 
    w.opp=null;
    o.opp=null;
-   w.re
+   w.res=o.res=null;
+  }
+ }
+}
+
+/* ---------- Iniciar servidor ---------- */
+
+load().then(()=>{
+ roll();
+
+ srv.listen(PORT,()=>{
+  console.log('Servidor en puerto '+PORT);
+  console.log('PostgreSQL:',pool?'conectado':'no configurado');
+  console.log('Panel administrativo: /admin');
+ });
+}).catch(e=>{
+ console.error('Error iniciando servidor:',e);
+ process.exit(1);
+});
