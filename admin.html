@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSO Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:#fff;font-family:Arial,sans-serif;padding:20px}
+main{max-width:650px;margin:35px auto}
+.card{background:#1b2435;border:1px solid #344158;border-radius:14px;padding:20px;margin-bottom:18px}
+h1{margin-top:0;color:#75aaff}
+h2{font-size:19px}
+input,button{width:100%;padding:13px;border-radius:8px;margin:7px 0;border:1px solid #46546d;font-size:15px}
+input{background:#101522;color:white}
+button{background:#2878e5;color:white;border:0;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.muted{color:#aebbd0;font-size:13px}
+.result{background:#101522;padding:14px;border-radius:9px;margin-top:12px;line-height:1.8}
+.hidden{display:none}
+.item{border-bottom:1px solid #344158;padding:10px 0;font-size:14px}
+#message{padding:10px;border-radius:8px;margin-top:10px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+  <h1>⚽ PSO ADMIN</h1>
+  <p class="muted">Panel privado de administración de Pro Soccer Online.</p>
+
+  <section class="card" id="login">
+    <h2>Iniciar sesión</h2>
+    <input id="username" placeholder="Usuario administrador" autocomplete="username">
+    <input id="password" type="password" placeholder="Contraseña" autocomplete="current-password">
+    <button id="loginBtn" onclick="login()">ENTRAR</button>
+  </section>
+
+  <section id="panel" class="hidden">
+    <div class="card">
+      <h2>Buscar jugador</h2>
+      <input id="playerId" placeholder="ID exacto del jugador">
+      <button onclick="searchPlayer()">BUSCAR JUGADOR</button>
+      <div id="playerResult" class="result hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2>Entregar monedas</h2>
+      <p class="muted">Primero busca al jugador. Después indica la cantidad que deseas regalar.</p>
+      <input id="amount" type="number" min="1" max="1000000" placeholder="Cantidad de monedas">
+      <input id="reason" maxlength="100" placeholder="Motivo (ej. Premio de creador)">
+      <button id="rewardBtn" onclick="giveReward()" disabled>ENTREGAR RECOMPENSA</button>
+      <div id="message"></div>
+    </div>
+
+    <div class="card">
+      <h2>Historial de recompensas</h2>
+      <button onclick="loadHistory()">ACTUALIZAR HISTORIAL</button>
+      <div id="history" class="muted">Todavía no se ha cargado.</div>
+    </div>
+
+    <button onclick="logout()">CERRAR SESIÓN</button>
+  </section>
+</main>
+
+<script>
+let selectedPlayer=null;
+
+async function api(url,options={}){
+  const response=await fetch(url,{
+    ...options,
+    headers:{'Content-Type':'application/json',...(options.headers||{})},
+    credentials:'same-origin'
+  });
+  const data=await response.json().catch(()=>({error:'Respuesta no válida del servidor'}));
+  if(!response.ok)throw new Error(data.error||'Error del servidor');
+  return data;
+}
+
+async function login(){
+  const btn=document.getElementById('loginBtn');
+  btn.disabled=true;
+  try{
+    await api('/api/admin/login',{
+      method:'POST',
+      body:JSON.stringify({
+        username:document.getElementById('username').value,
+        password:document.getElementById('password').value
+      })
+    });
+    document.getElementById('login').classList.add('hidden');
+    document.getElementById('panel').classList.remove('hidden');
+    document.getElementById('password').value='';
+    loadHistory();
+  }catch(e){alert(e.message)}
+  finally{btn.disabled=false}
+}
+
+async function searchPlayer(){
+  const id=document.getElementById('playerId').value.trim();
+  if(!id)return alert('Escribe el ID del jugador');
+  try{
+    const p=await api('/api/admin/player?id='+encodeURIComponent(id));
+    selectedPlayer=p;
+    document.getElementById('playerResult').classList.remove('hidden');
+    document.getElementById('playerResult').innerHTML=
+      '<b>Nombre:</b> '+escapeHTML(p.name)+
+      '<br><b>ID:</b> '+escapeHTML(p.id)+
+      '<br><b>Monedas:</b> '+Number(p.coins).toLocaleString('es-CO');
+    document.getElementById('rewardBtn').disabled=false;
+    document.getElementById('message').textContent='';
+  }catch(e){
+    selectedPlayer=null;
+    document.getElementById('rewardBtn').disabled=true;
+    document.getElementById('playerResult').classList.add('hidden');
+    alert(e.message);
+  }
+}
+
+async function giveReward(){
+  if(!selectedPlayer)return;
+  const amount=Number(document.getElementById('amount').value);
+  const reason=document.getElementById('reason').value.trim();
+  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000)
+    return alert('La cantidad debe estar entre 1 y 1.000.000');
+  if(!confirm('¿Entregar '+amount.toLocaleString('es-CO')+' monedas a '+selectedPlayer.name+'?'))return;
+
+  const btn=document.getElementById('rewardBtn');
+  btn.disabled=true;
+  try{
+    const result=await api('/api/admin/reward',{
+      method:'POST',
+      body:JSON.stringify({
+        id:selectedPlayer.id,
+        amount,
+        reason,
+        requestId:crypto.randomUUID()
+      })
+    });
+    document.getElementById('message').textContent=
+      result.message+'\nNuevo saldo: '+Number(result.coins).toLocaleString('es-CO');
+    document.getElementById('amount').value='';
+    await searchPlayer();
+    await loadHistory();
+  }catch(e){
+    document.getElementById('message').textContent='No se pudo confirmar la entrega: '+e.message+
+      '. Busca de nuevo al jugador y revisa su saldo antes de repetirla.';
+  }finally{
+    btn.disabled=!selectedPlayer;
+  }
+}
+
+async function loadHistory(){
+  try{
+    const data=await api('/api/admin/history');
+    const box=document.getElementById('history');
+    box.innerHTML='';
+    if(!data.rows.length){box.textContent='Todavía no hay recompensas.';return}
+    for(const r of data.rows){
+      const div=document.createElement('div');
+      div.className='item';
+      div.textContent=
+        r.player_name+' · '+Number(r.amount).toLocaleString('es-CO')+
+        ' monedas · '+r.reason+' · '+new Date(r.created_at).toLocaleString();
+      box.appendChild(div);
+    }
+  }catch(e){document.getElementById('history').textContent=e.message}
+}
+
+async function logout(){
+  try{await api('/api/admin/logout',{method:'POST',body:'{}'})}catch(e){}
+  selectedPlayer=null;
+  document.getElementById('panel').classList.add('hidden');
+  document.getElementById('login').classList.remove('hidden');
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+}
+</script>
+</body>
+</html>
