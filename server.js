@@ -1062,6 +1062,7 @@ const srv=http.createServer(async(q,r)=>{
     });
    }
 
+   
    /* Banear jugador */
 
    if(route==='/api/admin/ban'&&q.method==='POST'){
@@ -1122,4 +1123,650 @@ const srv=http.createServer(async(q,r)=>{
        await client.query('ROLLBACK');
        return {
         status:409,
+        error:'Esta operación ya fue procesada'
+       };
+      }
+
+      await client.query(
+       `INSERT INTO player_bans(
+         player_id,reason,banned_by
+        )
+        VALUES($1,$2,$3)
+        ON CONFLICT(player_id)
+        DO UPDATE SET
+         reason=EXCLUDED.reason,
+         banned_by=EXCLUDED.banned_by,
+         banned_at=NOW()`,
+       [id,reason,ADMIN_USER||'admin']
+      );
+
+      await client.query('COMMIT');
+
+      bannedPlayers.set(id,{reason});
+
+      return {status:200};
+
+     }catch(e){
+
+      try{
+       await client.query('ROLLBACK');
+      }catch(x){}
+
+      throw e;
+
+     }finally{
+      client.release();
+     }
+
+    });
+
+    if(result.status!==200){
+     return sendJSON(r,result.status,{
+      error:result.error
+     });
+    }
+
+    const playerSocket=onlinePlayers.get(id);
+
+    if(playerSocket){
+
+     tx(playerSocket,{
+      t:'banned',
+      reason
+     });
+
+     playerSocket.close(4003,'Cuenta suspendida');
+    }
+
+    return sendJSON(r,200,{
+     ok:true,
+     message:'Jugador baneado correctamente'
+    });
+   }
+
+   /* Desbanear jugador */
+
+   if(route==='/api/admin/unban'&&q.method==='POST'){
+
+    if(!sameOrigin(q)){
+     return sendJSON(r,403,{
+      error:'Origen no permitido'
+     });
+    }
+
+    if(!pool){
+     return sendJSON(r,503,{
+      error:'PostgreSQL no está conectado'
+     });
+    }
+
+    const body=await readBody(q);
+
+    const id=String(body.id||'').slice(0,40);
+    const requestId=String(body.requestId||'');
+
+    if(!id){
+     return sendJSON(r,400,{
+      error:'ID inválido'
+     });
+    }
+
+    if(!validRequestId(requestId)){
+     return sendJSON(r,400,{
+      error:'Identificador de operación inválido'
+     });
+    }
+
+    const result=await locked(async()=>{
+
+     const client=await pool.connect();
+
+     try{
+
+      await client.query('BEGIN');
+
+      const inserted=await client.query(
+       `INSERT INTO admin_actions(
+         request_id,player_id,action,amount,reason
+        )
+        VALUES($1,$2,'unban',0,'Cuenta desbaneada')
+        ON CONFLICT(request_id) DO NOTHING
+        RETURNING id`,
+       [requestId,id]
+      );
+
+      if(!inserted.rowCount){
+       await client.query('ROLLBACK');
+       return {
+        status:409,
+        error:'Esta operación ya fue procesada'
+       };
+      }
+
+      await client.query(
+       'DELETE FROM player_bans WHERE player_id=$1',
+       [id]
+      );
+
+      await client.query('COMMIT');
+
+      bannedPlayers.delete(id);
+
+      return {status:200};
+
+     }catch(e){
+
+      try{
+       await client.query('ROLLBACK');
+      }catch(x){}
+
+      throw e;
+
+     }finally{
+      client.release();
+     }
+
+    });
+
+    if(result.status!==200){
+     return sendJSON(r,result.status,{
+      error:result.error
+     });
+    }
+
+    return sendJSON(r,200,{
+     ok:true,
+     message:'Jugador desbaneado correctamente'
+    });
+   }
+
+   /* Historial de operaciones */
+
+   if(route==='/api/admin/history'&&q.method==='GET'){
+
+    if(!pool){
+     return sendJSON(r,503,{
+      error:'PostgreSQL no está conectado'
+     });
+    }
+
+    const result=await pool.query(`
+     SELECT *
+     FROM (
+      SELECT
+       r.player_id,
+       COALESCE(u.data->>'name',r.player_id) AS player_name,
+       'grant' AS action,
+       r.amount,
+       r.reason,
+       r.created_at
+      FROM admin_rewards r
+      LEFT JOIN users u ON u.id=r.player_id
+
+      UNION ALL
+
+      SELECT
+       a.player_id,
+       COALESCE(u.data->>'name',a.player_id) AS player_name,
+       a.action,
+       a.amount,
+       a.reason,
+       a.created_at
+      FROM admin_actions a
+      LEFT JOIN users u ON u.id=a.player_id
+     ) history
+     ORDER BY created_at DESC
+     LIMIT 100
+    `);
+
+    return sendJSON(r,200,{
+     rows:result.rows
+    });
+   }
+
+   return sendJSON(r,404,{
+    error:'Ruta administrativa no encontrada'
+   });
+
+  }
+
+  /* ---------- Archivos normales del juego ---------- */
+
+  let n=route;
+
+  if(n==='/')n='/index.html';
+
+  if(!['/index.html','/three.min.js'].includes(n)){
+   r.writeHead(404);
+   return r.end();
+  }
+
+  fs.readFile(
+   path.join(__dirname,n),
+   (e,d)=>{
+
+    if(e){
+     r.writeHead(404);
+     return r.end();
+    }
+
+    r.writeHead(200,{
+     'Content-Type':MIME[path.extname(n)],
+     'Cache-Control':
+      n==='/index.html'
+       ?'no-cache'
+       :'public,max-age=86400'
+    });
+
+    r.end(d);
+   }
+  );
+
+ }catch(e){
+
+  console.log('Error HTTP:',e.message);
+
+  if(!r.headersSent){
+   sendJSON(r,500,{
+    error:'Error interno del servidor'
+   });
+  }else{
+   r.end();
+  }
+
+ }
+
+});
+
+/* ---------- WebSocket ---------- */
+
+const wss=new WebSocketServer({server:srv});
+let wait=null;
+
+const tx=(w,o)=>{
+
+ if(w&&w.readyState===1){
+  w.send(JSON.stringify(o));
+ }
+
+};
+
+function prof(w){
+
+ const u=w.u;
+
+ tx(w,{
+  t:'p',
+  u:{
+   name:u.name,
+   coins:u.coins,
+   owned:u.owned,
+   titles:u.titles,
+   q:u.q,
+   notes:u.notes,
+   xi:u.xi,
+   bn:u.bn
+  },
+  cat:CAT,
+  s:sid()
+ });
+
+ if(u.notes.length){
+  u.notes=[];
+  touch(u);
+ }
+
+}
+
+wss.on('connection',w=>{
+
+ w.on('message',m=>{
+
+  let d;
+
+  try{
+   d=JSON.parse(m);
+  }catch(e){
+   return;
+  }
+
+  try{
+   hd(w,d);
+  }catch(e){
+   console.log(e);
+  }
+
+ });
+
+ w.on('close',()=>{
+
+  if(w.u&&onlinePlayers.get(w.u.id)===w){
+   onlinePlayers.delete(w.u.id);
+  }
+
+  if(wait===w)wait=null;
+
+  if(w.opp){
+   tx(w.opp,{t:'left'});
+   w.opp.opp=null;
+  }
+
+ });
+
+});
+
+function hd(w,d){
+
+ if(d.t==='hello'){
+
+  const id=String(d.id||'').slice(0,40);
+
+  if(!id)return;
+
+  if(bannedPlayers.has(id)){
+
+   tx(w,{
+    t:'banned',
+    reason:bannedPlayers.get(id).reason
+   });
+
+   w.close(4003,'Cuenta suspendida');
+
+   return;
+  }
+
+  roll();
+
+  const u=db.users[id]||(db.users[id]={
+   id,
+   coins:1000,
+   owned:[],
+   titles:[],
+   notes:[],
+   ss:null,
+   q:-1
+  });
+
+  u.name=String(d.name||'Jugador').slice(0,14);
+
+  const previous=onlinePlayers.get(id);
+
+  if(previous&&previous!==w){
+   previous.close(4001,'Nueva sesión iniciada');
+  }
+
+  w.u=u;
+
+  onlinePlayers.set(id,w);
+
+  ensure(u);
+  touch(u);
+  prof(w);
+
+  return;
+ }
+
+ const u=w.u;
+ if(!u)return;
+
+ if(bannedPlayers.has(u.id)){
+  w.close(4003,'Cuenta suspendida');
+  return;
+ }
+
+ if(d.t==='buy'){
+
+  const c=CAT.find(c=>c.id===d.pid);
+
+  if(!c||u.owned.includes(c.id))return;
+
+  if(u.coins<c.price){
+
+   return tx(w,{
+    t:'err',
+    m:'Monedas insuficientes'
+   });
+
+  }
+
+  u.coins-=c.price;
+  u.owned.push(c.id);
+  place(u,c);
+
+  touch(u);
+  prof(w);
+ }
+
+ else if(d.t==='lu'){
+
+  const xi=Array.isArray(d.xi)?d.xi.slice(0,11):[];
+  const bn=Array.isArray(d.bn)?d.bn.slice(0,7):[];
+
+  const al=xi.concat(bn).filter(v=>v>=0);
+
+  if(
+   xi.length===11&&
+   bn.length===7&&
+   xi.concat(bn).every(v=>v===-1||u.owned.includes(v))&&
+   new Set(al).size===al.length
+  ){
+
+   u.xi=xi;
+   u.bn=bn;
+
+   touch(u);
+  }
+
+ }
+
+ else if(d.t==='tb'){
+
+  roll();
+
+  const s=sid();
+  const t=tbl(s);
+
+  tx(w,{
+   t:'tb',
+   s,
+   end:(s+1)*WEEK,
+   me:t.indexOf(u)+1,
+   rows:t.slice(0,50).map(x=>({
+    n:x.name,
+    p:x.ss.pts,
+    w:x.ss.w,
+    d:x.ss.d,
+    l:x.ss.l,
+    t:x.titles.length,
+    me:x===u
+   }))
+  });
+
+ }
+
+ else if(d.t==='q'){
+
+  w.team=cl(d.team|0,0,7);
+
+  if(
+   wait&&
+   wait!==w&&
+   wait.readyState===1&&
+   wait.u.id!==u.id
+  ){
+
+   const h=wait;
+   wait=null;
+
+   w.opp=h;
+   h.opp=w;
+
+   w.res=h.res=null;
+   w.role='g';
+   h.role='h';
+
+   const inf=x=>({
+    name:x.u.name,
+    team:x.team,
+    xi:x.u.xi
+   });
+
+   tx(h,{
+    t:'m',
+    r:'h',
+    opp:inf(w)
+   });
+
+   tx(w,{
+    t:'m',
+    r:'g',
+    opp:inf(h)
+   });
+
+  }else{
+
+   wait=w;
+
+  }
+
+ }
+
+ else if(d.t==='as'){
+
+  w.aiT=Date.now();
+
+ }
+
+ else if(d.t==='ai'&&Array.isArray(d.s)){
+
+  const ok=w.aiT&&Date.now()-w.aiT>=150000;
+
+  w.aiT=0;
+
+  let g=0;
+
+  if(ok){
+
+   const a=d.s[0]|0;
+   const b=d.s[1]|0;
+
+   g=Math.min(
+    70,
+    (a>b?40:a===b?20:5)+Math.min(a,3)*10
+   );
+
+   u.coins+=g;
+
+   touch(u);
+   prof(w);
+  }
+
+  tx(w,{
+   t:'r',
+   g
+  });
+
+ }
+
+ else if(d.t==='cq'){
+
+  if(wait===w)wait=null;
+
+ }
+
+ else if(d.t==='rl'){
+
+  tx(w.opp,{t:'rl',d:d.d});
+
+ }
+
+ else if(d.t==='lv'){
+
+  if(w.opp){
+
+   tx(w.opp,{t:'left'});
+
+   w.opp.opp=null;
+   w.opp=null;
+  }
+
+ }
+
+ else if(d.t==='res'&&w.opp&&Array.isArray(d.s)){
+
+  w.res=[
+   d.s[0]|0,
+   d.s[1]|0
+  ];
+
+  const o=w.opp;
+
+  if(o.res){
+
+   const h=w.role==='h'?w:o;
+   const g=w.role==='h'?o:w;
+
+   if(
+    o.res[0]===w.res[0]&&
+    o.res[1]===w.res[1]
+   ){
+
+    const a=w.res[0];
+    const b=w.res[1];
+
+    tx(h,{
+     t:'r',
+     g:rec(h.u,a,b)
+    });
+
+    tx(g,{
+     t:'r',
+     g:rec(g.u,b,a)
+    });
+
+    touch(h.u);
+    touch(g.u);
+
+    prof(h);
+    prof(g);
+
+   }else{
+
+    tx(h,{t:'r',g:0});
+    tx(g,{t:'r',g:0});
+
+   }
+
+   w.opp=null;
+   o.opp=null;
+   w.res=o.res=null;
+
+  }
+
+ }
+
+}
+
+/* ---------- Iniciar servidor ---------- */
+
+load().then(()=>{
+
+ roll();
+
+ srv.listen(PORT,()=>{
+
+  console.log('Servidor en puerto '+PORT);
+  console.log('PostgreSQL:',pool?'conectado':'no configurado');
+  console.log('Panel administrativo: /admin');
+  console.log('Jugadores baneados:',bannedPlayers.size);
+
+ });
+
+}).catch(e=>{
+
+ console.error('Error iniciando servidor:',e);
+ process.exit(1);
+
+});
+
     
