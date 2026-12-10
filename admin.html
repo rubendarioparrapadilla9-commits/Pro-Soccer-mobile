@@ -1,109 +1,660 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PSO Admin</title>
+
 <style>
-*{box-sizing:border-box}body{margin:0;background:#07101f;color:#fff;font-family:system-ui,Arial,sans-serif;padding:20px}
-main{max-width:760px;margin:0 auto}.card{background:#10213a;border:1px solid #ffffff20;border-radius:16px;padding:18px;margin:14px 0}
-h1{margin:0 0 8px;color:#52ffc4}h2{margin:0 0 12px;font-size:18px}
-p{color:#a9bddb;font-size:13px;line-height:1.5}
-label{display:block;margin:12px 0 5px;color:#a9bddb;font-size:12px;font-weight:700}
-input{width:100%;padding:12px;border:1px solid #ffffff30;border-radius:9px;background:#07101f;color:#fff;font-size:15px}
-button{border:0;border-radius:9px;padding:12px 16px;margin-top:12px;background:#00d99a;color:#04151c;font-weight:900;cursor:pointer}
-button.secondary{background:#294466;color:#fff}button:disabled{opacity:.5}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
-.hidden{display:none!important}.msg{min-height:20px;font-size:13px;color:#52ffc4;margin-top:8px}.err{color:#ff9292}
-.result{padding:12px;background:#07101f;border-radius:10px;margin-top:12px;line-height:1.8}
-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}td,th{text-align:left;padding:8px;border-bottom:1px solid #ffffff20;vertical-align:top}th{color:#8fb3ff}
-.small{font-size:11px;color:#a9bddb;overflow-wrap:anywhere}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#101522;
+  color:#edf2ff;
+  font-family:Arial,sans-serif;
+}
+header{
+  background:#182238;
+  padding:18px;
+  border-bottom:1px solid #2c3b59;
+}
+header h1{margin:0;font-size:23px}
+header p{margin:6px 0 0;color:#9eacc7;font-size:13px}
+main{max-width:1100px;margin:auto;padding:16px}
+.card{
+  background:#19243a;
+  border:1px solid #2b3b59;
+  border-radius:12px;
+  padding:16px;
+  margin-bottom:16px;
+}
+h2{font-size:18px;margin:0 0 14px}
+h3{font-size:15px;margin:0 0 10px}
+input,button,textarea{
+  width:100%;
+  padding:12px;
+  border-radius:8px;
+  border:1px solid #394b6c;
+  background:#101a2c;
+  color:white;
+  font-size:14px;
+  margin:5px 0;
+}
+textarea{min-height:65px;resize:vertical}
+button{
+  background:#2866d7;
+  border:0;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{filter:brightness(1.12)}
+button.danger{background:#c43e4e}
+button.success{background:#23865d}
+button.secondary{background:#43516b}
+button:disabled{opacity:.5;cursor:not-allowed}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:12px;
+}
+.small{font-size:12px;color:#a8b6d0}
+.result{
+  background:#101a2c;
+  padding:12px;
+  border-radius:8px;
+  margin-top:10px;
+  overflow-wrap:anywhere;
+}
+.row{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+  padding:10px 0;
+  border-bottom:1px solid #30405c;
+}
+.row:last-child{border-bottom:0}
+.row button{width:auto;min-width:85px;margin:0}
+.status{font-weight:bold}
+.online{color:#55df9b}
+.offline{color:#aab5c8}
+.banned{color:#ff7373}
+.good{color:#55df9b}
+.bad{color:#ff7373}
+.hidden{display:none!important}
+#message{
+  position:sticky;
+  top:0;
+  z-index:5;
+  padding:10px;
+  background:#243653;
+  border-radius:8px;
+  margin-bottom:12px;
+  display:none;
+}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{
+  padding:10px 7px;
+  text-align:left;
+  border-bottom:1px solid #30405c;
+}
+th{color:#9eb5dd}
+.table-wrap{overflow-x:auto}
+.section-buttons{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-bottom:15px;
+}
+.section-buttons button{margin:0}
+@media(max-width:500px){
+  main{padding:10px}
+  .card{padding:12px}
+  .section-buttons{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
+
 <body>
+
+<header>
+  <h1>⚽ PRO SOCCER ONLINE</h1>
+  <p>Panel privado de administración</p>
+</header>
+
 <main>
- <h1>⚽ PSO ADMIN</h1>
- <p>Panel privado para consultar jugadores y entregar monedas de Pro Soccer Online.</p>
- <section id="login" class="card">
-  <h2>Iniciar sesión</h2>
-  <label for="username">Usuario administrador</label><input id="username" autocomplete="username">
-  <label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password">
-  <button id="loginBtn">ENTRAR</button><div id="loginMsg" class="msg"></div>
- </section>
- <section id="dashboard" class="hidden">
+
+<div id="message"></div>
+
+<!-- LOGIN -->
+<section id="loginSection" class="card">
+  <h2>Acceso de administrador</h2>
+  <input id="username" placeholder="Usuario administrador" autocomplete="username">
+  <input id="password" type="password" placeholder="Contraseña" autocomplete="current-password">
+  <button onclick="login()">Iniciar sesión</button>
+</section>
+
+<!-- PANEL -->
+<section id="panel" class="hidden">
+
   <div class="card">
-   <div class="row" style="align-items:center"><h2 style="flex:2">Buscar jugador</h2><button id="logoutBtn" class="secondary" style="flex:1">CERRAR SESIÓN</button></div>
-   <label for="playerId">ID del jugador</label><input id="playerId" maxlength="40" placeholder="Pega aquí el ID del perfil">
-   <button id="searchBtn">BUSCAR JUGADOR</button><div id="searchMsg" class="msg"></div>
-   <div id="playerResult" class="result hidden"></div>
+    <div class="row">
+      <div>
+        <h2 style="margin:0">Panel de control</h2>
+        <span class="small">Administrador conectado</span>
+      </div>
+      <button class="secondary" onclick="logout()">Cerrar sesión</button>
+    </div>
   </div>
-  <div id="rewardCard" class="card hidden">
-   <h2>Regalar monedas</h2>
-   <label for="amount">Cantidad de monedas (máximo 1.000.000)</label><input id="amount" type="number" min="1" max="1000000" step="1" placeholder="Ej. 5000">
-   <label for="reason">Motivo del regalo</label><input id="reason" maxlength="100" placeholder="Ej. Premio de torneo">
-   <button id="rewardBtn">ENTREGAR MONEDAS</button><div id="rewardMsg" class="msg"></div>
+
+  <div class="section-buttons">
+    <button onclick="showSection('searchSection')">Buscar jugador</button>
+    <button onclick="showSection('onlineSection');loadOnline()">Jugadores online</button>
+    <button onclick="showSection('playersSection');loadPlayers()">Registrados</button>
+    <button onclick="showSection('historySection');loadHistory()">Historial</button>
   </div>
-  <div class="card">
-   <div class="row" style="align-items:center"><h2 style="flex:2">Últimas recompensas</h2><button id="historyBtn" class="secondary" style="flex:1">ACTUALIZAR</button></div>
-   <div id="historyMsg" class="msg"></div>
-   <div style="overflow-x:auto"><table><thead><tr><th>Jugador</th><th>Monedas</th><th>Motivo</th><th>Fecha</th></tr></thead><tbody id="historyRows"><tr><td colspan="4">Sin datos.</td></tr></tbody></table></div>
-  </div>
- </section>
+
+  <!-- BUSCAR JUGADOR -->
+  <section id="searchSection" class="card">
+    <h2>Buscar jugador</h2>
+    <input id="searchId" placeholder="Introduce el ID del jugador">
+    <button onclick="searchPlayer()">Buscar</button>
+
+    <div id="playerResult" class="result hidden"></div>
+
+    <div id="playerActions" class="hidden">
+
+      <div class="grid" style="margin-top:14px">
+
+        <div class="card">
+          <h3>Dar monedas</h3>
+          <input id="giveAmount" type="number" min="1" step="1" placeholder="Cantidad">
+          <textarea id="giveReason" placeholder="Motivo de la entrega"></textarea>
+          <button class="success" onclick="giveCoins()">Entregar monedas</button>
+        </div>
+
+        <div class="card">
+          <h3>Quitar monedas</h3>
+          <input id="removeAmount" type="number" min="1" step="1" placeholder="Cantidad">
+          <textarea id="removeReason" placeholder="Motivo del retiro"></textarea>
+          <button class="danger" onclick="removeCoins()">Quitar monedas</button>
+        </div>
+
+        <div class="card">
+          <h3>Administrar baneo</h3>
+          <textarea id="banReason" placeholder="Motivo del baneo o desbaneo"></textarea>
+          <button class="danger" onclick="banPlayer()">Banear jugador</button>
+          <button class="success" onclick="unbanPlayer()">Desbanear jugador</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- JUGADORES ONLINE -->
+  <section id="onlineSection" class="card hidden">
+    <div class="row">
+      <h2>Jugadores conectados</h2>
+      <button onclick="loadOnline()">Actualizar</button>
+    </div>
+    <div id="onlineList" class="result">Cargando...</div>
+  </section>
+
+  <!-- JUGADORES REGISTRADOS -->
+  <section id="playersSection" class="card hidden">
+    <div class="row">
+      <h2>Jugadores registrados</h2>
+      <button onclick="loadPlayers()">Actualizar</button>
+    </div>
+
+    <input id="playersSearch" placeholder="Filtrar por ID o nombre">
+    <button onclick="loadPlayers()">Buscar</button>
+
+    <div id="playersList" class="result">Cargando...</div>
+
+    <div class="grid">
+      <button class="secondary" onclick="changePage(-1)">Página anterior</button>
+      <button class="secondary" onclick="changePage(1)">Página siguiente</button>
+    </div>
+    <p id="pageInfo" class="small"></p>
+  </section>
+
+  <!-- HISTORIAL -->
+  <section id="historySection" class="card hidden">
+    <div class="row">
+      <h2>Historial administrativo</h2>
+      <button onclick="loadHistory()">Actualizar</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Jugador</th>
+            <th>Acción</th>
+            <th>Cantidad</th>
+            <th>Motivo</th>
+            <th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr><td colspan="5">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</section>
 </main>
+
 <script>
-'use strict';
-const $=id=>document.getElementById(id);
-let selectedPlayer=null;
+let currentPlayer = null;
+let currentPage = 1;
+const pageLimit = 50;
+
+function showMessage(message,type="good"){
+  const box=document.getElementById("message");
+  box.textContent=message;
+  box.className=type;
+  box.style.display="block";
+  window.scrollTo({top:0,behavior:"smooth"});
+  setTimeout(()=>{box.style.display="none"},5000);
+}
+
 async function api(url,options={}){
- const response=await fetch(url,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
- let data={};try{data=await response.json()}catch(e){}
- if(!response.ok)throw new Error(data.error||('Error HTTP '+response.status));
- return data;
+  const response=await fetch(url,{
+    credentials:"same-origin",
+    ...options,
+    headers:{
+      "Content-Type":"application/json",
+      ...(options.headers||{})
+    }
+  });
+
+  let data={};
+  try{data=await response.json()}catch(e){}
+
+  if(response.status===401){
+    document.getElementById("panel").classList.add("hidden");
+    document.getElementById("loginSection").classList.remove("hidden");
+  }
+
+  if(!response.ok){
+    throw new Error(data.error||data.message||"Error en la solicitud");
+  }
+
+  return data;
 }
-function message(id,text,isError=false){$(id).textContent=text;$(id).classList.toggle('err',isError)}
-function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showDashboard(){$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');loadHistory()}
-$('loginBtn').onclick=async()=>{
- $('loginBtn').disabled=true;message('loginMsg','Verificando...');
- try{await api('/api/admin/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value})});$('password').value='';showDashboard()}
- catch(e){message('loginMsg',e.message,true)}finally{$('loginBtn').disabled=false}
-};
-$('searchBtn').onclick=async()=>{
- const id=$('playerId').value.trim();selectedPlayer=null;$('playerResult').classList.add('hidden');$('rewardCard').classList.add('hidden');
- if(!id){message('searchMsg','Escribe el ID del jugador.',true);return}
- message('searchMsg','Buscando...');
- try{
-  const p=await api('/api/admin/player?id='+encodeURIComponent(id));selectedPlayer=p;
-  $('playerResult').innerHTML='<b>Jugador:</b> '+escapeHtml(p.name)+'<br><b>ID:</b> <span class="small">'+escapeHtml(p.id)+'</span><br><b>Monedas actuales:</b> '+Number(p.coins||0).toLocaleString('es-CO')+'<br><b>Jugadores:</b> '+Number(p.ownedCount||0)+'<br><b>Títulos:</b> '+Number(p.titlesCount||0);
-  $('playerResult').classList.remove('hidden');$('rewardCard').classList.remove('hidden');message('searchMsg','Jugador encontrado.');
- }catch(e){message('searchMsg',e.message,true)}
-};
-$('rewardBtn').onclick=async()=>{
- if(!selectedPlayer)return;
- const amount=Number($('amount').value),reason=$('reason').value.trim()||'Recompensa administrativa';
- if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){message('rewardMsg','La cantidad debe ser un número entero entre 1 y 1.000.000.',true);return}
- if(!confirm('¿Entregar '+amount.toLocaleString('es-CO')+' monedas a '+selectedPlayer.name+'?'))return;
- $('rewardBtn').disabled=true;message('rewardMsg','Procesando recompensa...');
- try{
-  const requestId=crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
-  const result=await api('/api/admin/reward',{method:'POST',body:JSON.stringify({id:selectedPlayer.id,amount,reason,requestId})});
-  message('rewardMsg','¡Listo! Saldo actualizado: '+Number(result.coins).toLocaleString('es-CO')+' monedas.');
-  selectedPlayer.coins=result.coins;$('amount').value='';await loadHistory();$('searchBtn').click();
- }catch(e){message('rewardMsg',e.message,true)}finally{$('rewardBtn').disabled=false}
-};
+
+function requestId(){
+  if(window.crypto && crypto.randomUUID){
+    return crypto.randomUUID();
+  }
+  return "pso-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+}
+
+async function login(){
+  const username=document.getElementById("username").value.trim();
+  const password=document.getElementById("password").value;
+
+  if(!username||!password){
+    return showMessage("Escribe usuario y contraseña","bad");
+  }
+
+  try{
+    await api("/api/admin/login",{
+      method:"POST",
+      body:JSON.stringify({username,password})
+    });
+
+    document.getElementById("loginSection").classList.add("hidden");
+    document.getElementById("panel").classList.remove("hidden");
+    document.getElementById("password").value="";
+    showMessage("Sesión iniciada correctamente");
+    loadHistory();
+  }catch(e){
+    showMessage(e.message,"bad");
+  }
+}
+
+async function logout(){
+  try{
+    await api("/api/admin/logout",{method:"POST",body:"{}"});
+  }catch(e){}
+
+  document.getElementById("panel").classList.add("hidden");
+  document.getElementById("loginSection").classList.remove("hidden");
+  currentPlayer=null;
+  showMessage("Sesión cerrada");
+}
+
+function showSection(id){
+  const ids=["searchSection","onlineSection","playersSection","historySection"];
+  ids.forEach(x=>document.getElementById(x).classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+}
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+async function searchPlayer(){
+  const id=document.getElementById("searchId").value.trim();
+
+  if(!id)return showMessage("Escribe el ID del jugador","bad");
+
+  try{
+    const data=await api("/api/admin/player?id="+encodeURIComponent(id));
+    const player=data.player||data;
+
+    currentPlayer=player;
+
+    document.getElementById("playerResult").classList.remove("hidden");
+    document.getElementById("playerActions").classList.remove("hidden");
+
+    const titles=Array.isArray(player.titles)?player.titles:[];
+    const titleText=titles.length
+      ?titles.map(escapeHTML).join(", ")
+      :"Ninguno";
+
+    document.getElementById("playerResult").innerHTML=`
+      <h3>Perfil del jugador</h3>
+      <p><b>ID:</b> ${escapeHTML(player.id)}</p>
+      <p><b>Nombre:</b> ${escapeHTML(player.name||"Sin nombre")}</p>
+      <p><b>Monedas:</b> ${escapeHTML(player.coins??0)}</p>
+      <p><b>Jugadores adquiridos:</b> ${escapeHTML(player.ownedCount??0)}</p>
+      <p><b>Títulos:</b> ${escapeHTML(player.titlesCount??titles.length)}</p>
+      <p><b>Títulos obtenidos:</b> ${titleText}</p>
+      <p><b>Estado:</b>
+        <span class="status ${player.online?"online":"offline"}">
+          ${player.online?"Conectado":"Desconectado"}
+        </span>
+      </p>
+      <p><b>Baneo:</b>
+        <span class="status ${player.banned?"banned":"online"}">
+          ${player.banned?"BANEADO":"No baneado"}
+        </span>
+      </p>
+      ${player.banReason?`<p><b>Motivo del baneo:</b> ${escapeHTML(player.banReason)}</p>`:""}
+    `;
+
+    showMessage("Jugador encontrado");
+  }catch(e){
+    currentPlayer=null;
+    document.getElementById("playerResult").classList.add("hidden");
+    document.getElementById("playerActions").classList.add("hidden");
+    showMessage(e.message,"bad");
+  }
+}
+
+async function giveCoins(){
+  if(!currentPlayer)return;
+
+  const amount=Number(document.getElementById("giveAmount").value);
+  const reason=document.getElementById("giveReason").value.trim();
+
+  if(!Number.isSafeInteger(amount)||amount<=0){
+    return showMessage("Introduce una cantidad válida","bad");
+  }
+
+  if(!reason)return showMessage("Escribe el motivo de la entrega","bad");
+
+  if(!confirm("¿Confirmas entregar "+amount+" monedas a este jugador?"))return;
+
+  try{
+    const data=await api("/api/admin/reward",{
+      method:"POST",
+      body:JSON.stringify({
+        id:currentPlayer.id,
+        amount,
+        reason,
+        requestId:requestId()
+      })
+    });
+
+    showMessage(data.message||"Monedas entregadas correctamente");
+    document.getElementById("giveAmount").value="";
+    document.getElementById("giveReason").value="";
+    await searchPlayer();
+    loadHistory();
+  }catch(e){
+    showMessage(e.message,"bad");
+  }
+}
+
+async function removeCoins(){
+  if(!currentPlayer)return;
+
+  const amount=Number(document.getElementById("removeAmount").value);
+  const reason=document.getElementById("removeReason").value.trim();
+
+  if(!Number.isSafeInteger(amount)||amount<=0){
+    return showMessage("Introduce una cantidad válida","bad");
+  }
+
+  if(!reason)return showMessage("Escribe el motivo del retiro","bad");
+
+  if(!confirm("¿Confirmas quitar "+amount+" monedas a este jugador?"))return;
+
+  try{
+    const data=await api("/api/admin/remove-coins",{
+      method:"POST",
+      body:JSON.stringify({
+        id:currentPlayer.id,
+        amount,
+        reason,
+        requestId:requestId()
+      })
+    });
+
+    showMessage(data.message||"Monedas retiradas correctamente");
+    document.getElementById("removeAmount").value="";
+    document.getElementById("removeReason").value="";
+    await searchPlayer();
+    loadHistory();
+  }catch(e){
+    showMessage(e.message,"bad");
+  }
+}
+
+async function banPlayer(){
+  if(!currentPlayer)return;
+
+  const reason=document.getElementById("banReason").value.trim();
+
+  if(!reason)return showMessage("Escribe el motivo del baneo","bad");
+
+  if(!confirm("¿Confirmas banear a este jugador?"))return;
+
+  try{
+    const data=await api("/api/admin/ban",{
+      method:"POST",
+      body:JSON.stringify({
+        id:currentPlayer.id,
+        reason,
+        requestId:requestId()
+      })
+    });
+
+    showMessage(data.message||"Jugador baneado correctamente");
+    await searchPlayer();
+    loadHistory();
+    loadOnline();
+  }catch(e){
+    showMessage(e.message,"bad");
+  }
+}
+
+async function unbanPlayer(){
+  if(!currentPlayer)return;
+
+  const reason=document.getElementById("banReason").value.trim()||"Desbaneo administrativo";
+
+  if(!confirm("¿Confirmas desbanear a este jugador?"))return;
+
+  try{
+    const data=await api("/api/admin/unban",{
+      method:"POST",
+      body:JSON.stringify({
+        id:currentPlayer.id,
+        reason,
+        requestId:requestId()
+      })
+    });
+
+    showMessage(data.message||"Jugador desbaneado correctamente");
+    await searchPlayer();
+    loadHistory();
+  }catch(e){
+    showMessage(e.message,"bad");
+  }
+}
+
+async function loadOnline(){
+  const box=document.getElementById("onlineList");
+  box.innerHTML="Cargando...";
+
+  try{
+    const data=await api("/api/admin/online");
+    const players=data.players||data.rows||[];
+
+    if(!players.length){
+      box.textContent="No hay jugadores conectados.";
+      return;
+    }
+
+    box.innerHTML=players.map(p=>`
+      <div class="row">
+        <div>
+          <b>${escapeHTML(p.name||"Sin nombre")}</b>
+          <div class="small">ID: ${escapeHTML(p.id)}</div>
+        </div>
+        <button onclick="openPlayer('${escapeHTML(p.id)}')">Ver perfil</button>
+      </div>
+    `).join("");
+  }catch(e){
+    box.textContent=e.message;
+  }
+}
+
+async function loadPlayers(){
+  const box=document.getElementById("playersList");
+  const q=document.getElementById("playersSearch").value.trim();
+
+  box.innerHTML="Cargando...";
+
+  try{
+    const url="/api/admin/players?q="+encodeURIComponent(q)+
+      "&page="+currentPage+"&limit="+pageLimit;
+
+    const data=await api(url);
+    const players=data.players||data.rows||[];
+
+    if(!players.length){
+      box.textContent="No se encontraron jugadores.";
+    }else{
+      box.innerHTML=players.map(p=>`
+        <div class="row">
+          <div>
+            <b>${escapeHTML(p.name||"Sin nombre")}</b>
+            <div class="small">
+              ID: ${escapeHTML(p.id)} ·
+              Monedas: ${escapeHTML(p.coins??0)}
+            </div>
+            <div class="small ${p.banned?"banned":p.online?"online":"offline"}">
+              ${p.banned?"BANEADO":p.online?"CONECTADO":"DESCONECTADO"}
+            </div>
+          </div>
+          <button onclick="openPlayer('${escapeHTML(p.id)}')">Ver perfil</button>
+        </div>
+      `).join("");
+    }
+
+    const total=data.total??players.length;
+    document.getElementById("pageInfo").textContent=
+      "Página "+currentPage+" · Total de registros: "+total;
+
+  }catch(e){
+    box.textContent=e.message;
+  }
+}
+
+function changePage(direction){
+  currentPage=Math.max(1,currentPage+direction);
+  loadPlayers();
+}
+
+async function openPlayer(id){
+  showSection("searchSection");
+  document.getElementById("searchId").value=id;
+  await searchPlayer();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
 async function loadHistory(){
- message('historyMsg','Cargando historial...');
- try{
-  const data=await api('/api/admin/history');
-  $('historyRows').innerHTML=data.rows.length?data.rows.map(r=>'<tr><td>'+escapeHtml(r.player_name)+'<br><span class="small">'+escapeHtml(r.player_id)+'</span></td><td>'+Number(r.amount).toLocaleString('es-CO')+'</td><td>'+escapeHtml(r.reason)+'</td><td>'+new Date(r.created_at).toLocaleString('es-CO')+'</td></tr>').join(''):'<tr><td colspan="4">Todavía no hay recompensas.</td></tr>';
-  message('historyMsg','');
- }catch(e){message('historyMsg',e.message,true)}
+  const body=document.getElementById("historyBody");
+  body.innerHTML='<tr><td colspan="5">Cargando...</td></tr>';
+
+  try{
+    const data=await api("/api/admin/history");
+    const rows=data.rows||data.history||[];
+
+    if(!rows.length){
+      body.innerHTML='<tr><td colspan="5">Todavía no hay acciones registradas.</td></tr>';
+      return;
+    }
+
+    body.innerHTML=rows.map(r=>{
+      let action=r.action||"Entrega de monedas";
+
+      if(action==="remove_coins")action="Retiro de monedas";
+      if(action==="reward")action="Entrega de monedas";
+      if(action==="ban")action="Baneo";
+      if(action==="unban")action="Desbaneo";
+
+      const amount=(r.amount!==undefined&&r.amount!==null)?r.amount:"-";
+      const date=r.created_at
+        ?new Date(r.created_at).toLocaleString()
+        :"Sin fecha";
+
+      return `
+        <tr>
+          <td>${escapeHTML(r.player_id||r.id||"-")}</td>
+          <td>${escapeHTML(action)}</td>
+          <td>${escapeHTML(amount)}</td>
+          <td>${escapeHTML(r.reason||"-")}</td>
+          <td>${escapeHTML(date)}</td>
+        </tr>
+      `;
+    }).join("");
+
+  }catch(e){
+    body.innerHTML=`<tr><td colspan="5">${escapeHTML(e.message)}</td></tr>`;
+  }
 }
-$('historyBtn').onclick=loadHistory;
-$('logoutBtn').onclick=async()=>{
- try{await api('/api/admin/logout',{method:'POST',body:'{}'})}catch(e){}
- selectedPlayer=null;$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');message('loginMsg','Sesión cerrada.');
-};
+
+// Comprobar si ya existe una sesión activa
+async function checkSession(){
+  try{
+    await api("/api/admin/history");
+    document.getElementById("loginSection").classList.add("hidden");
+    document.getElementById("panel").classList.remove("hidden");
+    loadHistory();
+  }catch(e){
+    document.getElementById("panel").classList.add("hidden");
+    document.getElementById("loginSection").classList.remove("hidden");
+  }
+}
+
+checkSession();
 </script>
+
 </body>
 </html>
