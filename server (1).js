@@ -44,7 +44,7 @@ function rec(u,a,b){if(!u.ss||u.ss.s!==sid())u.ss=blank();const s=u.ss;s.gf+=a;s
 /* ---- servidor ---- */
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8'};
 const srv=http.createServer((q,r)=>{let n='/';try{n=decodeURIComponent((q.url||'/').split('?')[0])}catch(e){}if(n==='/')n='/index.html';
- if(!['/index (1).html','/three.min.js'].includes(n)){r.writeHead(404);return r.end()}
+ if(!['/index(1).html','/three.min.js'].includes(n)){r.writeHead(404);return r.end()}
  fs.readFile(path.join(__dirname,n),(e,d)=>{if(e){r.writeHead(404);r.end()}else{r.writeHead(200,{'Content-Type':MIME[path.extname(n)],'Cache-Control':n==='/index.html'?'no-cache':'public,max-age=86400'});r.end(d)}})});
 const wss=new WebSocketServer({server:srv});let wait=null;
 const tx=(w,o)=>{if(w&&w.readyState===1)w.send(JSON.stringify(o))};
