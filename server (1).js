@@ -43,8 +43,8 @@ function roll(){const s=sid();if(db.last===s)return;
 function rec(u,a,b){if(!u.ss||u.ss.s!==sid())u.ss=blank();const s=u.ss;s.gf+=a;s.ga+=b;let g;if(a>b){s.pts+=3;s.w++;g=150}else if(a===b){s.pts++;s.d++;g=60}else{s.l++;g=20}u.coins+=g;return g}
 /* ---- servidor ---- */
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8'};
-const srv=http.createServer((q,r)=>{let n='/';try{n=decodeURIComponent((q.url||'/').split('?')[0])}catch(e){}if(n==='/')n='/index (1).html';
- if(!['/index (1).html','/three.min.js'].includes(n)){r.writeHead(404);return r.end()}
+const srv=http.createServer((q,r)=>{let n='/';try{n=decodeURIComponent((q.url||'/').split('?')[0])}catch(e){}if(n==='/')n='/index.html';
+ if(!['/index.html','/three.min.js'].includes(n)){r.writeHead(404);return r.end()}
  fs.readFile(path.join(__dirname,n),(e,d)=>{if(e){r.writeHead(404);r.end()}else{r.writeHead(200,{'Content-Type':MIME[path.extname(n)],'Cache-Control':n==='/index.html'?'no-cache':'public,max-age=86400'});r.end(d)}})});
 const wss=new WebSocketServer({server:srv});let wait=null;
 const tx=(w,o)=>{if(w&&w.readyState===1)w.send(JSON.stringify(o))};
