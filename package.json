@@ -2,9 +2,9 @@
   "name": "pro-soccer-online",
   "version": "1.0.0",
   "description": "Pro Soccer Online",
-  "main": "server.js",
+  "main": "server (1).js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server (1).js"
   },
   "dependencies": {
     "ws": "^8.18.0",
