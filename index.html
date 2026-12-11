@@ -770,7 +770,20 @@ const photoOf=c=>{
 const son=(k,i)=>lsel&&lsel.k===k&&lsel.i===i?' on':'';
 const tier=o=>o>=95?4:o>=75?3:o>=60?2:1;
 const PF='<svg class="pf" viewBox="0 0 150 100" preserveAspectRatio="none"><defs><pattern id="gr" width="15" height="100" patternUnits="userSpaceOnUse"><rect width="7.5" height="100" fill="#2f9444"/><rect x="7.5" width="7.5" height="100" fill="#2a8539"/></pattern></defs><rect width="150" height="100" fill="url(#gr)"/><g fill="none" stroke="#fffc" stroke-width=".6"><rect x="1" y="1" width="148" height="98"/><path d="M75 1V99"/><circle cx="75" cy="50" r="11"/><rect x="1" y="22" width="22" height="56"/><rect x="127" y="22" width="22" height="56"/><rect x="1" y="36" width="8" height="28"/><rect x="141" y="36" width="8" height="28"/></g></svg>';
-const mcard=(c,k,i)=>'<div class="mc'+(c?' t'+tier(c.ovr):'')+son(k,i)+'" data-k="'+k+'" data-i="'+i+'">'+(c?'<b>'+c.ovr+'</b> '+c.pos+'<br>'+lastN(c)+' #'+c.num:'<em>vacío</em>')+'</div>';
+const mcard=(c,k,i)=>
+ '<div class="mc'+(c?' t'+tier(c.ovr):'')+son(k,i)+'" data-k="'+k+'" data-i="'+i+'">'+
+ (
+  c
+  ?(
+   photoOf(c)
+   ?'<img class="mc-photo" src="'+photoOf(c)+'" alt="'+c.n+'">'
+   :'<div class="mc-no-photo">PSO</div>'
+  )+
+  '<div class="mc-info"><b>'+c.ovr+'</b> '+c.pos+
+  '<br>'+c.n+' #'+c.num+'</div>'
+  :'<em>vacío</em>'
+ )+
+ '</div>';
 function rLu(note){const tm=TM[sel[0]];let sum=0;
  $('lup').innerHTML=PF+FP.map((f,i)=>{const c=CM[LX[i]],bad=c&&!ACC[SL[i]].includes(c.pos);sum+=c?c.ovr:55;
   return '<div class="sl'+(c?'':' e')+son('x',i)+'" data-k="x" data-i="'+i+'" style="left:'+(7+f[0]/640*80)+'%;top:'+(6+f[1]/600*80)+'%">'+(c?'<span class="ov">'+c.ovr+(bad?'⚠':'')+'</span>':'')+'<span class="sh">'+(c?'<svg viewBox="0 0 100 100">'+jersey(tm[1],tm[2])+'</svg><span class="nu" style="color:'+tm[2]+'">'+c.num+'</span>':'')+'</span><span class="nm">'+(c?lastN(c):SL[i])+'</span></div>'}).join('');
