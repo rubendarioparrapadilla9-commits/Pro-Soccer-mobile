@@ -158,3 +158,287 @@ body.lh #bts{right:auto;left:max(0px,env(safe-area-inset-left));transform-origin
  gap:4px;
  margin:6px 0;
 }
+.pc-stats span{
+ padding:4px 2px;
+ border-radius:5px;
+ background:#0005;
+ text-align:center;
+}
+
+.pc-stats small{
+ display:block;
+ color:#a9c9df;
+ font-size:9px;
+}
+
+.pc-stats b{
+ font-size:12px;
+ color:white;
+}
+
+.pc button{
+ width:100%;
+ margin-top:6px;
+ padding:7px;
+ border:0;
+ border-radius:8px;
+ font-weight:800;
+ background:#00c98a;
+ color:#012;
+}
+
+.pc button:disabled{
+ background:#ffffff33;
+ color:#fff;
+}
+/* alineación */
+#lu{gap:6px}#lu .bt{padding:8px 24px;font-size:14px}
+.lw{display:flex;gap:12px;width:100%;max-width:940px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+#lup{position:relative;width:min(58vw,460px,calc((100vh - 150px)*1.5));aspect-ratio:1.5;transform:perspective(900px) rotateX(14deg);box-shadow:0 18px 28px #000a;border-radius:8px}
+#lup .pf{position:absolute;inset:0;width:100%;height:100%;border-radius:8px}
+.sl{position:absolute;transform:translate(-50%,-50%);width:46px;text-align:center;cursor:pointer;transition:transform .15s}
+.sl:hover{transform:translate(-50%,-58%) scale(1.1)}
+.sl .sh{position:relative;display:block;width:32px;height:32px;margin:0 auto}.sl .sh svg{width:100%;height:100%;filter:drop-shadow(0 2px 2px #0008)}
+.sl .nu{position:absolute;left:0;right:0;top:9px;font-size:11px;font-weight:900;text-shadow:0 1px 2px #000}
+.sl .ov{position:absolute;z-index:1;top:-5px;left:0;min-width:18px;padding:0 3px;border-radius:6px;font-size:9px;font-weight:900;color:#111;background:#ffd23f}
+.sl .nm{display:block;margin-top:1px;font-size:8px;font-weight:800;background:#000b;border-radius:4px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl.e .sh{border:2px dashed #fff9;border-radius:50%}
+.sl.on .sh{outline:3px solid #ffd23f;border-radius:50%}
+#lul{flex:1;min-width:210px;max-width:420px;text-align:left}
+.mc{
+ display:inline-block;
+ width:110px;
+ margin:3px;
+ padding:5px;
+ border-radius:9px;
+ font-size:10px;
+ line-height:1.3;
+ cursor:pointer;
+ vertical-align:top;
+ background:#ffffff1c;
+ transition:.15s;
+}
+
+.mc-photo,
+.mc-no-photo{
+ display:block;
+ width:100%;
+ height:66px;
+ object-fit:cover;
+ object-position:center 30%;
+ border-radius:6px;
+}
+
+.mc-no-photo{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:#102d45;
+ color:#52ffc4;
+ font-weight:900;
+}
+
+.mc-info{
+ padding-top:4px;
+}
+
+/* FOTOS EN LA ALINEACIÓN */
+.sl .sl-photo{
+ width:32px;
+ height:32px;
+ display:block;
+ margin:0 auto;
+ border-radius:50%;
+ object-fit:cover;
+ border:1px solid #ffffffaa;
+}
+
+/* PANEL DE NOTICIAS */
+#psoNews{
+ position:absolute!important;
+ top:50%;
+ right:4vw;
+ transform:translateY(-50%);
+ width:min(37vw,410px);
+ height:min(66vh,470px);
+ padding:12px;
+ display:flex;
+ flex-direction:column;
+ gap:10px;
+ border:1px solid #52ffc455;
+ border-radius:16px;
+ background:linear-gradient(145deg,#071b30ed,#102d45ed);
+ box-shadow:0 12px 30px #0008;
+ text-align:left;
+ z-index:3;
+}
+
+.news-head{
+ display:flex;
+ flex-direction:column;
+ gap:3px;
+ padding-bottom:8px;
+ border-bottom:1px solid #ffffff30;
+}
+
+.news-head span{
+ color:#52ffc4;
+ font-size:10px;
+ font-weight:900;
+ letter-spacing:2px;
+}
+
+.news-head b{font-size:17px}
+
+#newsScroll{
+ flex:1;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ touch-action:pan-y;
+ scrollbar-width:thin;
+ scrollbar-color:#52ffc4 #ffffff15;
+}
+
+.news-card{
+ padding:10px;
+ margin-bottom:9px;
+ border-radius:10px;
+ background:#ffffff12;
+ border-left:3px solid #52ffc4;
+}
+
+.news-card small{
+ color:#52ffc4;
+ font-size:9px;
+ font-weight:900;
+}
+
+.news-card strong{
+ display:block;
+ margin:4px 0;
+ font-size:13px;
+}
+
+.news-card p{
+ font-size:11px;
+ line-height:1.5;
+}
+
+@media(max-width:700px){
+ #psoNews{
+  right:8px;
+  width:42vw;
+  height:57vh;
+  padding:8px;
+ }
+ .news-card{padding:7px}
+ .news-card strong{font-size:11px}
+ .news-card p{font-size:10px}
+ .news-head b{font-size:13px}
+}
+
+/* opciones */
+.tabs{display:flex;gap:6px}.tabs button{padding:8px 14px;border:0;border-radius:10px;background:#ffffff1a;color:#fff;font-weight:800;cursor:pointer}.tabs button.on{background:#00c98a;color:#012}
+#op{width:min(560px,92vw);text-align:left}
+.or{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid #ffffff1a;font-size:13px;font-weight:700}
+.or input[type=range]{width:50%;accent-color:#00e5a0}
+
+.profile-card{width:min(520px,94vw);padding:18px;border:1px solid #ffffff30;border-radius:18px;background:#07182ddd;box-shadow:0 12px 30px #0006;text-align:left}
+.profile-label{margin:12px 0 6px;color:#8fb3ff;font-size:11px;font-weight:900;letter-spacing:1.5px}
+.profile-id{padding:10px;border-radius:10px;background:#0008;font-size:13px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.profile-input{width:100%;padding:12px;border:1px solid #ffffff55;border-radius:10px;background:#fff;color:#07101e;font:700 16px system-ui;user-select:text;-webkit-user-select:text}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.profile-stats>div{padding:12px 6px;border-radius:12px;background:#ffffff12;text-align:center}
+.profile-stats small{display:block;color:#8fb3ff;font-size:9px;font-weight:900}
+.profile-stats strong{display:block;margin-top:5px;color:#52ffc4;font-size:22px}
+.profile-titles{padding:10px;border-radius:10px;background:#ffffff10;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.profile-status{min-height:20px;margin-top:8px;color:#52ffc4;font-size:12px}
+#profile .bt{margin-top:8px;padding:10px 20px;font-size:13px}
+/* ===================== FIN style.css ===================== */
+</style></head><body>
+<canvas id="c"></canvas><div id="fx"></div>
+<div id="hud"><div id="sb"><span id="n1"></span><b id="s1">0</b><i id="tm">0'</i><b id="s2">0</b><span id="n2"></span></div><div id="st"><div id="stb"></div></div>
+<button class="ib" id="pz">❚❚</button><button class="ib" id="fsh">⛶</button><button class="ib" id="mth">🔊</button><button class="ib" id="cmh">🎥</button>
+<div id="msg"></div><div id="pw"><div id="pwb"></div></div><div id="nl"></div></div>
+<div id="ctl"><div id="jz"></div><div id="joy"><div id="knob"></div></div>
+<div id="bts"><button class="b" id="bE">RECTO</button><button class="b" id="bC">CORRER</button><button class="b" id="bP">PASE</button><button class="b" id="bD">REGATE</button><button class="b" id="bS">TIRO</button></div></div>
+<div class="scr on" id="menu"><div class="lg"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fff" stroke="#111" stroke-width="2"/><polygon points="32,20 43,28 39,41 25,41 21,28" fill="#111"/><path d="M32 20V4M43 28l14-5M39 41l8 12M25 41l-8 12M21 28L7 23" stroke="#111" stroke-width="2.5" fill="none"/></svg><h1>PRO SOCCER<br><em>MOBILE</em></h1></div>
+<div class="mb"><button class="bt" id="play">JUGAR VS IA</button><button class="bt" id="onl">JUGAR ONLINE</button><button class="bt g" id="mpl">MIS JUGADORES</button><button class="bt g" id="prf">MI PERFIL</button><button class="bt g" id="shb">TIENDA</button><button class="bt g" id="lgb">LIGA MUNDIAL</button><button class="bt g" id="how">CÓMO JUGAR</button></div>
+<aside id="psoNews">
+ <div class="news-head">
+  <span>PRO SOCCER ONLINE</span>
+  <b>NOTICIAS Y ANUNCIOS</b>
+ </div>
+ <div id="newsScroll">
+  <article class="news-card">
+   <small>ACTUALIZACIÓN</small>
+   <strong>Bienvenido a Pro Soccer Online</strong>
+   <p>Compite, consigue jugadores, construye tu equipo y demuestra tu talento.</p>
+  </article>
+  <article class="news-card">
+   <small>FICHAJES</small>
+   <strong>Nuevos jugadores disponibles</strong>
+   <p>Visita la tienda y descubre los jugadores que puedes incorporar a tu plantilla.</p>
+  </article>
+  <article class="news-card">
+   <small>COMPETICIÓN</small>
+   <strong>Liga Mundial</strong>
+   <p>Compite contra otros jugadores y lucha por conseguir los primeros puestos.</p>
+  </article>
+  <article class="news-card">
+   <small>ANUNCIO</small>
+   <strong>Próximamente más novedades</strong>
+   <p>Continúa pendiente de los próximos anuncios de PSO.</p>
+  </article>
+ </div>
+</aside>
+</div>
+<div id="mtb"><button class="ib" id="mto">⚙</button><button class="ib" id="mtm">🔊</button><button class="ib" id="fsm">⛶</button></div>
+<div class="scr" id="help"><h1>CONTROLES</h1><p>Joystick izquierdo (o WASD / flechas) para moverte. <b>Mantén</b> PASE (J) o TIRO (K) para cargar la potencia, apunta con el joystick y suelta: la línea de la cancha te muestra hacia dónde irá el balón. EFECTO (E) hace que el pase o tiro tenga curva (⟳ derecha, ⟲ izquierda). REGATE (L) esquiva más lento y te pueden quitar el balón. CORRER (Shift). Sin balón: CAMBIAR de jugador (J), ENTRADA (K), PRESIONAR (L). Cámara: C. Pausa: Esc. Fuera de banda, saque de esquina y saque de meta se cobran con PASE o TIRO.</p><button class="bt" id="hb">ENTENDIDO</button></div>
+<div class="scr" id="teams"><h3 id="tst">ELIGE TU EQUIPO</h3>
+<div id="car"><button class="ar" id="al">◀</button><div id="tv"><svg id="tsvg" viewBox="0 0 100 100"></svg><div id="tn"></div><div id="tr"></div></div><button class="ar" id="ar">▶</button></div>
+<div id="dots"></div><div class="row" id="dif" style="display:none"></div>
+<div class="row"><button class="bt g" id="tb">ATRÁS</button><button class="bt" id="tok">SELECCIONAR</button></div></div>
+<div class="scr" id="lu" style="justify-content:flex-start"><h3 id="lh2">ALINEACIÓN</h3><div class="lw"><div id="lup"></div><div id="lul"></div></div><div class="row"><button class="bt g" id="lauto">AUTO</button><button class="bt g" id="lback">VOLVER</button><button class="bt" id="lgo">COMENZAR</button></div></div>
+<div class="scr" id="shop" style="justify-content:flex-start"><h3>🪙 <span id="co">0</span> · TIENDA DE FICHAJES</h3><div class="row" id="shl" style="max-width:900px"></div><button class="bt g" id="sx">VOLVER</button></div>
+<div class="scr" id="profile" style="justify-content:flex-start">
+ <h1 style="font-size:32px">MI PERFIL</h1>
+ <div class="profile-card">
+  <div class="profile-label">ID DEL JUGADOR</div>
+  <div id="profileId" class="profile-id">Conectando...</div>
+  <button class="bt g" id="pcopy" type="button">COPIAR ID</button>
+  <div class="profile-label">NOMBRE</div>
+  <input id="profileName" maxlength="14" autocomplete="off" placeholder="Tu nombre" class="profile-input">
+  <button class="bt" id="psave" type="button">GUARDAR NOMBRE</button>
+  <div class="profile-stats">
+   <div><small>MONEDAS</small><strong id="profileCoins">0</strong></div>
+   <div><small>JUGADORES</small><strong id="profileOwned">0</strong></div>
+   <div><small>TÍTULOS</small><strong id="profileTitlesCount">0</strong></div>
+  </div>
+  <div class="profile-label">TÍTULOS CONSEGUIDOS</div>
+  <div id="profileTitles" class="profile-titles">Todavía no tienes títulos.</div>
+  <p id="profileStatus" class="profile-status"></p>
+ </div>
+ <button class="bt g" id="pback">VOLVER</button>
+</div>
+<div class="scr" id="league" style="justify-content:flex-start"><h3 id="lh">LIGA MUNDIAL</h3><div id="lt" style="width:100%;max-width:560px;font-size:12px"></div><p id="lc"></p><button class="bt g" id="lx">VOLVER</button></div>
+<div class="scr" id="qu"><h1>BUSCANDO RIVAL</h1><p id="qm"></p><button class="bt g" id="qx">CANCELAR</button></div>
+<div class="scr" id="load"><h1>CARGANDO</h1><div style="width:260px;height:10px;background:#fff2;border-radius:6px;overflow:hidden"><div id="lb" style="height:100%;width:0;background:#00e5a0"></div></div><p id="tip"></p></div>
+<div class="scr" id="pause"><h1>PAUSA</h1><button class="bt" id="rs">CONTINUAR</button><button class="bt g" id="po">OPCIONES</button><button class="bt g" id="rt">REINICIAR</button><button class="bt g" id="qt">SALIR</button></div>
+<div class="scr" id="opt"><h1 style="font-size:32px">OPCIONES</h1><div class="tabs" id="otabs"></div><div id="op"></div><button class="bt" id="ob">VOLVER</button></div>
+<div class="scr" id="end"><h3>FINAL DEL PARTIDO</h3><h1 id="er"></h1><h1 id="es" style="font-size:clamp(18px,4vw,32px)"></h1><button class="bt" id="rv">REVANCHA</button><button class="bt g" id="mn">MENÚ</button></div>
+<div id="rot">📱 Gira el teléfono a horizontal para jugar</div>
+<!-- ===================== FIN index.html ===================== -->
+<script src="three.min.js"></script>
+<script>
+/* ===================== INICIO script.js ===================== */
+'use strict';
+const $=i=>document.getElementById(i),R=Math.random,H=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,d2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2;
+const L=1000,W=600,G0=250,G1=350,GH=33;
+const TM=[['Dragones','#e5233d','#ffffff',84,80,78],['Águilas','#1e63ff','#ffd23f',80,84,76],['Tigres','#ff8a00','#161616',82,76,80],['Lobos','#7b2cff','#ffffff',78,78,84],['Halcones','#ffd400','#151515',85,72,74],['Cóndores','#f2f2f2','#2aa8ff',76,83,80],['Titanes','#00b8d9','#0a2a66',79,79,79],['Cobras','#1b1b1f','#ff3d9a',83,77,72]];
+const DF=[['Fácil',.85],['Normal',1],['Difícil',1.15]];
+const SUR=['Silva','Torres','Ríos','Mendoza','Vega','Castro','Navarro','Ortiz','Salas','Duarte','Cruz','Lara','Peña','Rojas'];
+const ACC={POR:['POR'],DEF:['DEF'],EI:['EI','MED'],MED:['MED'],ED:['ED','MED'],DEL:['DEL','EI','ED']},SL=['POR','DEF','DEF','DEF','DEF','EI','MED','MED','ED','DEL','DEL'];
+let OP={q:1,cam:0,mus:80,sfx:80,amb:70,gd:1,as:1,cs:100,lh:0};try{Object.assign(OP,JSON.parse(localStorage.ps_op||'{}'))}catch(e){}
+const saveOP=()=>{try{localStorage.ps_op=JSON.stringify(OP)}catch(e){}};
+let ST=[1,1],ws=null,onl=0,role='',me=null,me2=null,lockT=0,lock2=0,in2={x:0,y:0,r:0},prof=null,CAT=[],CM={},sq=[[],[]],snapN=0,oppN='',mode='ai',my=null,MY=null,uid='',sel=[0,1,1],P=[],B=null,sc=[0,0],mins=0,run=false,pau=false,phase='kick',phT=0,T=0,half=0,dif=1,ac=null,ch=[null,null],cvs=0,REF=null,obk='menu',fl=0,parts=[];
