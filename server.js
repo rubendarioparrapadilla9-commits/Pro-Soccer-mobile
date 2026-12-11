@@ -295,7 +295,23 @@ for(let i=1;i<=60;i++){
  });
 
 }
-
+CAT.push({
+ id:61,
+ n:'Arturo Aguilar',
+ num:4,
+ pos:'DEF',
+ ovr:88,
+ price:25000,
+ photo:'/arturo-aguilar.jpg',
+ st:{
+  RIT:82,
+  TIR:65,
+  PAS:84,
+  REG:78,
+  DEF:90,
+  FIS:89
+ }
+});
 CAT.sort((a,b)=>b.ovr-a.ovr);
 
 /* ---------- Alineaciones ---------- */
