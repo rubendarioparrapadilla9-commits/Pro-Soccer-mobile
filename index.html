@@ -605,9 +605,49 @@ function wait(fn){conn();let n=0;const iv=setInterval(()=>{if(ws&&ws.readyState=
 let qiv=0;
 function queue(){show('qu');$('qm').textContent='Conectando…';my={team:sel[0]};qiv=wait(f=>{if(f)$('qm').textContent='Sin conexión con el servidor';else{tx({t:'q',team:sel[0]});$('qm').textContent='Esperando a otro jugador…'}})}
 function shop(){show('shop');$('shl').innerHTML='<p>Conectando…</p>';wait(f=>f?$('shl').innerHTML='<p>Sin conexión: abre el juego desde tu servidor online.</p>':rShop())}
-function rShop(){if(!prof)return;$('co').textContent=prof.coins;
- $('shl').innerHTML=CAT.map(c=>{const o=prof.owned.includes(c.id);return '<div class="pc'+(c.ovr>=95?' gold':'')+'"><b>'+c.ovr+'</b> '+c.pos+' #'+c.num+'<br><strong>'+c.n+'</strong><br>'+Object.keys(c.st).map(k=>k+' '+c.st[k]).join(' · ')+'<button data-i="'+c.id+'"'+(o?' disabled':'')+'>'+(o?'✔ TUYO':'🪙 '+c.price)+'</button></div>'}).join('')}
+function rShop(){
 
+ if(!prof)return;
+
+ $('co').textContent=prof.coins;
+
+ $('shl').innerHTML=CAT.map(c=>{
+
+  const o=prof.owned.includes(c.id);
+  const photo=photoOf(c);
+
+  return `
+   <div class="pc ${c.ovr>=95?'gold':''}">
+
+    ${
+     photo
+     ?'<img class="pc-photo" src="'+photo+'" alt="'+c.n+'">'
+     :'<div class="pc-no-photo">PSO</div>'
+    }
+
+    <div class="pc-line">
+     <b>${c.ovr}</b>
+     <span>${c.pos} · #${c.num}</span>
+    </div>
+
+    <strong>${c.n}</strong>
+
+    <div class="pc-stats">
+     ${['RIT','DEF','FIS','PAS','REG','TIR'].map(k=>
+      '<span><small>'+k+'</small><b>'+c.st[k]+'</b></span>'
+     ).join('')}
+    </div>
+
+    <button data-i="${c.id}" ${o?'disabled':''}>
+     ${o?'✔ TUYO':'🪙 '+c.price}
+    </button>
+
+   </div>
+  `;
+
+ }).join('');
+
+}
 function rProfile(){
  if(!prof)return;
  $('profileId').textContent=prof.id||uid;
@@ -687,7 +727,15 @@ $('tb').onclick=()=>{if(tstep===1){tstep=0;ti=sel[0];$('tst').textContent='ELIGE
 /* ---------- alineación ---------- */
 const FP=[[45,300],[220,110],[220,250],[220,350],[220,490],[430,100],[430,240],[430,360],[430,500],[600,230],[600,370]];
 let lnx=null,lsel=null,LX=Array(11).fill(-1),LB=Array(7).fill(-1);
-const lastN=c=>c.n.split(' ').pop(),son=(k,i)=>lsel&&lsel.k===k&&lsel.i===i?' on':'';
+const lastN=c=>c.n.split(' ').pop();
+
+const photoOf=c=>{
+ if(!c)return '';
+ return c.photo||(c.id===0?'/ruben-parra.jpg':
+ c.id===61?'/arturo-aguilar.jpg':'');
+};
+
+const son=(k,i)=>lsel&&lsel.k===k&&lsel.i===i?' on':'';
 const tier=o=>o>=95?4:o>=75?3:o>=60?2:1;
 const PF='<svg class="pf" viewBox="0 0 150 100" preserveAspectRatio="none"><defs><pattern id="gr" width="15" height="100" patternUnits="userSpaceOnUse"><rect width="7.5" height="100" fill="#2f9444"/><rect x="7.5" width="7.5" height="100" fill="#2a8539"/></pattern></defs><rect width="150" height="100" fill="url(#gr)"/><g fill="none" stroke="#fffc" stroke-width=".6"><rect x="1" y="1" width="148" height="98"/><path d="M75 1V99"/><circle cx="75" cy="50" r="11"/><rect x="1" y="22" width="22" height="56"/><rect x="127" y="22" width="22" height="56"/><rect x="1" y="36" width="8" height="28"/><rect x="141" y="36" width="8" height="28"/></g></svg>';
 const mcard=(c,k,i)=>'<div class="mc'+(c?' t'+tier(c.ovr):'')+son(k,i)+'" data-k="'+k+'" data-i="'+i+'">'+(c?'<b>'+c.ovr+'</b> '+c.pos+'<br>'+lastN(c)+' #'+c.num:'<em>vacío</em>')+'</div>';
