@@ -1357,10 +1357,13 @@ const srv=http.createServer(async(q,r)=>{
 
   if(n==='/')n='/index.html';
 
-  if(!['/index.html','/three.min.js'].includes(n)){
-   r.writeHead(404);
-   return r.end();
-  }
+  if(![
+ '/index.html',
+ '/three.min.js',
+ '/ruben-parra.jpg',
+ '/arturo-aguilar.jpg'
+].includes(n)){
+  
 
   fs.readFile(
    path.join(__dirname,n),
