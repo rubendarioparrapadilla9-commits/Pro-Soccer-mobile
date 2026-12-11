@@ -247,12 +247,13 @@ const POS=[
 const CAT=[
  {
   id:0,
-  n:'Rubén Parra',
-  num:19,
-  pos:'EI',
-  ovr:99,
-  price:50000,
-  st:{RIT:99,TIR:97,PAS:95,REG:99,DEF:62,FIS:88}
+n:'Rubén Parra',
+num:19,
+pos:'EI',
+ovr:99,
+price:50000,
+photo:'/ruben-parra.jpg',
+st:{RIT:99,TIR:97,PAS:95,REG:99,DEF:62,FIS:88}
  }
 ];
 
@@ -729,7 +730,11 @@ async function changeCoins(id,amount,reason,requestId,action){
 
 const MIME={
  '.html':'text/html; charset=utf-8',
- '.js':'text/javascript; charset=utf-8'
+ '.js':'text/javascript; charset=utf-8',
+ '.jpg':'image/jpeg',
+ '.jpeg':'image/jpeg',
+ '.png':'image/png',
+ '.webp':'image/webp'
 };
 
 const srv=http.createServer(async(q,r)=>{
