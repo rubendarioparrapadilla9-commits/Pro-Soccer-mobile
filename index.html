@@ -592,4 +592,12 @@ const bmap={bP:'pass',bS:'shoot',bD:'skill'};
  ['pointerup','pointercancel','pointerleave'].forEach(v=>b.addEventListener(v,()=>{if(!b.classList.contains('on'))return;b.classList.remove('on');if(id==='bC')btn.C=0;else if(bmap[id])bup(bmap[id])}))});
 const jz=$('jz'),jo=$('joy'),knob=$('knob');let jid=null,jox=0,joy0=0;
 jz.addEventListener('pointerdown',e=>{if(jid!==null)return;e.preventDefault();jid=e.pointerId;jz.setPointerCapture(jid);jox=e.clientX;joy0=e.clientY;jo.style.left=(jox-60)+'px';jo.style.top=(joy0-60)+'px';jo.style.bottom='auto';jo.style.right='auto'});
-jz.addEventListener('pointe
+jz.addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;const dx=e.clientX-jox,dy=e.clientY-joy0,l=H(dx,dy)||1,s=Math.min(1,l/50);jx=dx/l*s;jy=dy/l*s;knob.style.transform='translate('+dx/l*s*50+'px,'+dy/l*s*50+'px)'});
+['pointerup','pointercancel'].forEach(v=>jz.addEventListener(v,e=>{if(e.pointerId!==jid)return;jid=null;jx=jy=0;knob.style.transform='';jo.style.left=jo.style.top=jo.style.bottom=jo.style.right=''}));
+document.addEventListener('contextmenu',e=>e.preventDefault());
+function updCv(){$('bE').textContent=cvs===0?'RECTO':cvs>0?'⟳ DERECHA':'⟲ IZQ.';$('bE').style.background=cvs?'#7b2cffcc':''}
+function cycCv(){cvs=cvs===0?1:cvs===1?-1:0;updCv()}
+function cycCam(){OP.cam=(OP.cam+1)%3;saveOP()}
+/* ---------- física del balón ---------- */
+function stepBall(b,dt){b.vz-=520*dt;b.z+=b.vz*dt;if(b.z<0){b.z=0;b.vz=b.vz<-70?-b.vz*.55:0}
+ const v=H(b.vx,b.vy);if(b.sp&&v>20){const w=b.sp*dt,c=Math.cos(w),s=Math.sin(w),vx=b.vx*c-b.vy*s,vy=b.vx*s+b.vy*c;b.vx=vx;b.vy=vy;b.sp*=Math.exp(-.35*dt)}
