@@ -90,13 +90,108 @@ body.lh #bts{right:auto;left:max(0px,env(safe-area-inset-left));transform-origin
 @media (pointer:fine){#joy{display:none}}
 #rot{position:fixed;inset:0;z-index:20;background:#06101ff2;display:none;align-items:center;justify-content:center;font-size:20px;font-weight:800;text-align:center;padding:30px}
 @media (orientation:portrait){body.ig #rot{display:flex}}
-/* tienda y liga */
-.pc{width:158px;padding:8px;border-radius:12px;background:#ffffff14;font-size:11px;text-align:left;line-height:1.5}
-.pc.gold{background:linear-gradient(#ffd23f55,#ff8a0033);border:2px solid #ffd23f}
-.pc b{font-size:24px;color:#00e5a0}.pc.gold b{color:#ffd23f}
-.pc button{width:100%;margin-top:4px;padding:6px;border:0;border-radius:8px;font-weight:800;background:#00c98a;color:#012}
-.pc button:disabled{background:#ffffff33;color:#fff}
-.lr{display:flex;gap:6px;padding:3px 8px;text-align:left}.lr span:nth-child(2){flex:1}.lr.q{background:#00e5a022}.lr.me{outline:1px solid #ffd23f}
+/* TARJETAS DE JUGADORES PSO */
+
+.pc{
+ width:174px;
+ padding:9px;
+ border-radius:14px;
+ background:linear-gradient(145deg,#163d55,#071b30);
+ border:1px solid #ffffff30;
+ font-size:11px;
+ text-align:left;
+ line-height:1.5;
+ box-shadow:0 8px 18px #0006;
+ overflow:hidden;
+}
+
+.pc.gold{
+ background:linear-gradient(145deg,#59451b,#17283b);
+ border:2px solid #ffd23f;
+}
+
+.pc-photo,
+.pc-no-photo{
+ display:block;
+ width:100%;
+ height:112px;
+ object-fit:cover;
+ object-position:center 30%;
+ border-radius:9px;
+}
+
+.pc-no-photo{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:linear-gradient(135deg,#123c55,#07101f);
+ color:#52ffc4;
+ font-weight:900;
+ font-size:22px;
+}
+
+.pc-line{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ margin-top:6px;
+}
+
+.pc-line b{
+ font-size:29px;
+ color:#52ffc4;
+}
+
+.pc.gold .pc-line b{
+ color:#ffd23f;
+}
+
+.pc strong{
+ display:block;
+ font-size:13px;
+ margin:3px 0 6px;
+}
+
+.pc-stats{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:4px;
+ margin:6px 0;
+}
+
+.pc-stats span{
+ padding:4px 2px;
+ border-radius:5px;
+ background:#0005;
+ text-align:center;
+}
+
+.pc-stats small{
+ display:block;
+ color:#a9c9df;
+ font-size:9px;
+}
+
+.pc-stats b{
+ font-size:12px;
+ color:white;
+}
+
+.pc button{
+ width:100%;
+ margin-top:6px;
+ padding:7px;
+ border:0;
+ border-radius:8px;
+ font-weight:800;
+ background:#00c98a;
+ color:#012;
+}
+
+.pc button:disabled{
+ background:#ffffff33;
+ color:#fff;
+}
 /* alineación */
 #lu{gap:6px}#lu .bt{padding:8px 24px;font-size:14px}
 .lw{display:flex;gap:12px;width:100%;max-width:940px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
